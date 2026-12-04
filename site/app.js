@@ -18,6 +18,7 @@ const state = {
   selectedId: null,
   statusFilter: "todos",
   searchQuery: "",
+  selectedYear: "todos",
   selectedDate: null,
   calendarYear: nowDate.getFullYear(),
   calendarMonth: nowDate.getMonth(),
@@ -34,6 +35,7 @@ const els = {
   kpiAreaTotal: document.getElementById("kpi-area-total"),
   kpiPendentes: document.getElementById("kpi-pendentes"),
   searchInput: document.getElementById("search-input"),
+  yearFilterSelect: document.getElementById("year-filter-select"),
   calPrev: document.getElementById("cal-prev"),
   calNext: document.getElementById("cal-next"),
   calMonthLabel: document.getElementById("cal-month-label"),
@@ -338,6 +340,7 @@ async function applyCatalogData(data) {
   state.cicatrizes = Array.isArray(data.cicatrizes) ? data.cicatrizes : [];
   state.pendentes = Array.isArray(data.pendentes) ? data.pendentes : [];
   state.selectedId = null;
+  state.selectedYear = "todos";
   state.selectedDate = null;
 
   const mostRecent = getMostRecentEventDate();
@@ -356,22 +359,94 @@ async function applyCatalogData(data) {
 
   els.lastUpdated.textContent = `Atualizado em: ${formatDateTimeBr(data.atualizado_em)}`;
 
-  const totalScars = state.cicatrizes.length;
-  const totalArea = state.cicatrizes.reduce((acc, item) => acc + Number(item.area_ha || 0), 0);
-  const totalPending = state.pendentes.length;
-
-  els.kpiTotalCicatrizes.textContent = String(totalScars);
-  els.kpiAreaTotal.textContent = `${formatNumberBr(totalArea, 2)} ha`;
-  els.kpiPendentes.textContent = String(totalPending);
+  updateKpis();
 
   if (!state.demoMode) {
     await preloadScarGeoJsons(state.cicatrizes);
   }
 
+  renderYearFilterSelect();
   renderMapLayers();
   renderCalendar();
   renderList();
   hideDetails();
+}
+
+function updateKpis() {
+  const yearFilter = state.selectedYear;
+  const scars =
+    yearFilter && yearFilter !== "todos"
+      ? state.cicatrizes.filter((c) => String(c.data_foco || "").startsWith(`${yearFilter}-`))
+      : state.cicatrizes;
+  const pends =
+    yearFilter && yearFilter !== "todos"
+      ? state.pendentes.filter((p) => String(p.data_foco || "").startsWith(`${yearFilter}-`))
+      : state.pendentes;
+
+  const totalScars = scars.length;
+  const totalArea = scars.reduce((acc, item) => acc + Number(item.area_ha || 0), 0);
+  const totalPending = pends.length;
+
+  els.kpiTotalCicatrizes.textContent = String(totalScars);
+  els.kpiAreaTotal.textContent = `${formatNumberBr(totalArea, 2)} ha`;
+  els.kpiPendentes.textContent = String(totalPending);
+}
+
+function renderYearFilterSelect() {
+  const select = els.yearFilterSelect;
+  if (!select) return;
+
+  const yearStats = new Map();
+  const ensureYear = (yr) => {
+    if (!yearStats.has(yr)) {
+      yearStats.set(yr, { scars: 0, area: 0, pendentes: 0 });
+    }
+    return yearStats.get(yr);
+  };
+
+  for (const s of state.cicatrizes) {
+    const yr = String(s.data_foco || "").slice(0, 4);
+    if (!yr) continue;
+    const st = ensureYear(yr);
+    st.scars += 1;
+    st.area += Number(s.area_ha || 0);
+  }
+  for (const p of state.pendentes) {
+    const yr = String(p.data_foco || "").slice(0, 4);
+    if (!yr) continue;
+    ensureYear(yr).pendentes += 1;
+  }
+
+  const yearsSorted = Array.from(yearStats.keys()).sort((a, b) => b.localeCompare(a));
+  select.innerHTML = "";
+
+  const allOpt = document.createElement("option");
+  allOpt.value = "todos";
+  const allArea = state.cicatrizes.reduce((acc, s) => acc + Number(s.area_ha || 0), 0);
+  const yearRangeLabel =
+    yearsSorted.length > 1
+      ? `${yearsSorted[yearsSorted.length - 1]}–${yearsSorted[0]}`
+      : yearsSorted[0] || "sem registros";
+  allOpt.textContent = `Todos os anos (${yearRangeLabel}) — ${state.cicatrizes.length} cicatriz(es) · ${formatNumberBr(allArea, 1)} ha`;
+  if (state.selectedYear === "todos") {
+    allOpt.selected = true;
+  }
+  select.appendChild(allOpt);
+
+  for (const yr of yearsSorted) {
+    const st = yearStats.get(yr);
+    const opt = document.createElement("option");
+    opt.value = yr;
+    const parts = [yr, `${st.scars} cicatriz(es) · ${formatNumberBr(st.area, 1)} ha`];
+    if (st.pendentes > 0) {
+      parts.push(`${st.pendentes} pendente(s)`);
+    }
+    opt.textContent = parts.join(" — ");
+    if (state.selectedYear === yr) {
+      opt.selected = true;
+    }
+    select.appendChild(opt);
+  }
 }
 
 const MONTH_NAMES_PT = [
@@ -404,11 +479,11 @@ function getEventsByDateMap() {
   return byDate;
 }
 
-function getMostRecentEventDate() {
+function getMostRecentEventDate(yearFilter = "todos") {
   const allDates = [
     ...state.cicatrizes.map((c) => c.data_foco),
     ...state.pendentes.map((p) => p.data_foco),
-  ].filter(Boolean);
+  ].filter((d) => d && (yearFilter === "todos" || String(d).startsWith(`${yearFilter}-`)));
   if (allDates.length === 0) return null;
   allDates.sort((a, b) => String(b).localeCompare(String(a)));
   return allDates[0];
@@ -601,18 +676,31 @@ function renderCalendar() {
 
 async function preloadScarGeoJsons(cicatrizes) {
   const versionTag = encodeURIComponent(state.catalogo?.atualizado_em || Date.now());
-  const tasks = cicatrizes.map(async (item) => {
-    if (!item.geojson_path || state.geoJsonCache.has(item.id_evento)) return;
-    try {
-      const resp = await fetch(`${item.geojson_path}?v=${versionTag}`, { cache: "no-store" });
-      if (!resp.ok) return;
-      const geojson = await resp.json();
-      state.geoJsonCache.set(item.id_evento, geojson);
-    } catch (err) {
-      console.warn(`Erro ao carregar GeoJSON ${item.geojson_path}:`, err);
+  const queue = cicatrizes.filter(
+    (item) => item.geojson_path && !state.geoJsonCache.has(item.id_evento)
+  );
+  const concurrency = 12;
+  let index = 0;
+
+  async function worker() {
+    while (index < queue.length) {
+      const current = queue[index];
+      index += 1;
+      try {
+        const resp = await fetch(`${current.geojson_path}?v=${versionTag}`, {
+          cache: "no-store",
+        });
+        if (!resp.ok) continue;
+        const geojson = await resp.json();
+        state.geoJsonCache.set(current.id_evento, geojson);
+      } catch (err) {
+        console.warn(`Erro ao carregar GeoJSON ${current.geojson_path}:`, err);
+      }
     }
-  });
-  await Promise.allSettled(tasks);
+  }
+
+  const workers = Array.from({ length: Math.min(concurrency, queue.length) }, () => worker());
+  await Promise.allSettled(workers);
 }
 
 function renderMapLayers() {
@@ -711,6 +799,11 @@ function getCombinedFilteredEvents() {
     if (state.statusFilter !== "todos" && item._tipo !== state.statusFilter) {
       return false;
     }
+    if (state.selectedYear !== "todos") {
+      if (!String(item.data_foco || "").startsWith(`${state.selectedYear}-`)) {
+        return false;
+      }
+    }
     if (state.selectedDate && String(item.data_foco || "") !== state.selectedDate) {
       return false;
     }
@@ -762,6 +855,12 @@ function syncMapVisibility(filteredEvents) {
     if (state.selectedDate) {
       const total = filteredEvents.length;
       els.mapFilterText.textContent = `Exibindo apenas ${formatDateBr(state.selectedDate)} (${total} ${
+        total === 1 ? "evento" : "eventos"
+      })`;
+      els.mapFilterBanner.classList.remove("hidden");
+    } else if (state.selectedYear !== "todos") {
+      const total = filteredEvents.length;
+      els.mapFilterText.textContent = `Exibindo ano ${state.selectedYear} (${total} ${
         total === 1 ? "evento" : "eventos"
       })`;
       els.mapFilterBanner.classList.remove("hidden");
@@ -1129,6 +1228,22 @@ els.searchInput.addEventListener("input", (e) => {
   renderList();
 });
 
+if (els.yearFilterSelect) {
+  els.yearFilterSelect.addEventListener("change", (e) => {
+    state.selectedYear = e.target.value || "todos";
+    state.selectedDate = null;
+    const recent = getMostRecentEventDate(state.selectedYear) || getMostRecentEventDate("todos");
+    if (recent) {
+      const [y, m] = recent.split("-").map(Number);
+      state.calendarYear = y;
+      state.calendarMonth = m - 1;
+    }
+    updateKpis();
+    renderCalendar();
+    renderList();
+  });
+}
+
 els.calPrev.addEventListener("click", () => {
   if (state.calendarMonth === 0) {
     state.calendarMonth = 11;
@@ -1158,6 +1273,12 @@ els.btnClearDate.addEventListener("click", () => {
 if (els.btnMapShowAll) {
   els.btnMapShowAll.addEventListener("click", () => {
     state.selectedDate = null;
+    state.selectedYear = "todos";
+    if (els.yearFilterSelect) {
+      els.yearFilterSelect.value = "todos";
+    }
+    updateKpis();
+    renderYearFilterSelect();
     renderCalendar();
     renderList();
   });
@@ -1170,6 +1291,13 @@ els.calJumpSelect.addEventListener("change", (e) => {
   state.calendarYear = y;
   state.calendarMonth = m - 1;
   state.selectedDate = null;
+  if (state.selectedYear !== "todos" && state.selectedYear !== String(y)) {
+    state.selectedYear = String(y);
+    if (els.yearFilterSelect) {
+      els.yearFilterSelect.value = state.selectedYear;
+    }
+    updateKpis();
+  }
   renderCalendar();
   renderList();
 });

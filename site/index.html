@@ -16,7 +16,7 @@
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
       crossorigin=""
     />
-    <link rel="stylesheet" href="style.css?v=20261204-2" />
+    <link rel="stylesheet" href="style.css?v=20261204-3" />
   </head>
   <body>
     <div class="app-shell">
@@ -89,6 +89,15 @@
                 placeholder="Buscar por ID, satélite ou severidade..."
                 autocomplete="off"
               />
+            </div>
+
+            <div class="year-filter-row">
+              <label for="year-filter-select" class="sr-only">Filtrar por ano</label>
+              <select
+                id="year-filter-select"
+                class="year-filter-select"
+                aria-label="Filtrar por ano"
+              ></select>
             </div>
 
             <div class="calendar-box" aria-label="Calendário de dias com incêndio">
@@ -207,6 +216,6 @@
       integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
       crossorigin=""
     ></script>
-    <script src="app.js?v=20261204-2"></script>
+    <script src="app.js?v=20261204-3"></script>
   </body>
 </html>

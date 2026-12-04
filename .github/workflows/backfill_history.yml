@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       years:
-        description: "Anos para importar do INPE BDQueimadas (ex: 2025 2026)"
+        description: "Anos para importar do INPE BDQueimadas (ex: 2024 2023 2022 2021 2020)"
         required: false
         default: "2025 2026"
         type: string
@@ -35,6 +35,7 @@ jobs:
   backfill:
     name: Importar histórico BDQueimadas e processar Sentinel-2 (GEE)
     runs-on: ubuntu-latest
+    timeout-minutes: 300
 
     steps:
       - name: Checkout do repositório
@@ -51,33 +52,51 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Carregar focos históricos (INPE BDQueimadas)
-        if: ${{ !inputs.reprocess_processed }}
-        run: |
-          YEARS="${{ github.event.inputs.years || '2025 2026' }}"
-          python scripts/backfill_history.py --years $YEARS
-
-      - name: Processar cicatrizes Sentinel-2 (Google Earth Engine)
+      - name: Reprocessar eventos já mapeados (GEE)
+        if: ${{ inputs.reprocess_processed }}
         env:
           GEE_SERVICE_ACCOUNT: ${{ secrets.GEE_SERVICE_ACCOUNT }}
           GEE_PRIVATE_KEY_JSON: ${{ secrets.GEE_PRIVATE_KEY_JSON }}
         run: |
           THRESHOLD="${{ github.event.inputs.dnbr_threshold || '0.20' }}"
           MAX_EVENTS="${{ github.event.inputs.max_events || '0' }}"
-          REPROCESS_FLAG=""
-          if [ "${{ inputs.reprocess_processed }}" = "true" ]; then
-            REPROCESS_FLAG="--reprocess-processed"
-          fi
-          python scripts/process_scars.py --dnbr-threshold "$THRESHOLD" --max-events "$MAX_EVENTS" $REPROCESS_FLAG
+          python scripts/process_scars.py --dnbr-threshold "$THRESHOLD" --max-events "$MAX_EVENTS" --reprocess-processed
 
-      - name: Commit e push dos resultados em data/ e site/data/
-        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/ site/data/
           if git diff --cached --quiet; then
             echo "Nenhuma alteração detectada em data/ ou site/data/."
           else
-            git commit -m "chore(data): carga histórica BDQueimadas + GEE ($(date -u +'%Y-%m-%d'))"
+            git commit -m "chore(data): reprocessamento GEE ($(date -u +'%Y-%m-%d'))"
+            git pull --rebase origin main
             git push
           fi
+
+      - name: Carga histórica BDQueimadas + GEE ano a ano
+        if: ${{ !inputs.reprocess_processed }}
+        env:
+          GEE_SERVICE_ACCOUNT: ${{ secrets.GEE_SERVICE_ACCOUNT }}
+          GEE_PRIVATE_KEY_JSON: ${{ secrets.GEE_PRIVATE_KEY_JSON }}
+        run: |
+          YEARS="${{ github.event.inputs.years || '2025 2026' }}"
+          THRESHOLD="${{ github.event.inputs.dnbr_threshold || '0.20' }}"
+          MAX_EVENTS="${{ github.event.inputs.max_events || '0' }}"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          for YEAR in $YEARS; do
+            echo "=== Iniciando ano $YEAR ==="
+            python scripts/backfill_history.py --years "$YEAR"
+            python scripts/process_scars.py --dnbr-threshold "$THRESHOLD" --max-events "$MAX_EVENTS"
+
+            git add data/ site/data/
+            if git diff --cached --quiet; then
+              echo "Nenhuma alteração detectada para o ano $YEAR."
+            else
+              git commit -m "chore(data): carga histórica BDQueimadas + GEE (${YEAR})"
+              git pull --rebase origin main
+              git push
+            fi
+          done

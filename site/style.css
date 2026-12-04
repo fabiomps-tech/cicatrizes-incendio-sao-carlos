@@ -302,6 +302,22 @@ body {
   border-color: var(--accent-fire);
 }
 
+.year-filter-select {
+  width: 100%;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+  font-size: 0.8rem;
+  outline: none;
+  cursor: pointer;
+}
+
+.year-filter-select:focus {
+  border-color: var(--accent-fire);
+}
+
 /* Calendário interativo de incêndios */
 .calendar-box {
   background: var(--bg-canvas);
@@ -780,9 +796,9 @@ body {
 
 .map-filter-banner {
   position: absolute;
-  left: 50%;
+  left: 54px;
   top: 12px;
-  transform: translateX(-50%);
+  max-width: calc(100% - 280px);
   z-index: 900;
   background: rgba(15, 23, 42, 0.94);
   border: 1px solid rgba(249, 115, 22, 0.55);
@@ -796,6 +812,8 @@ body {
   font-weight: 600;
   box-shadow: var(--shadow-card);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Marcador pulsante amarelo para focos pendentes */
@@ -966,6 +984,14 @@ body {
     order: 1;
     height: 55vh;
     min-height: 360px;
+  }
+
+  .map-filter-banner {
+    left: 12px;
+    top: auto;
+    bottom: 12px;
+    max-width: calc(100% - 24px);
+    white-space: normal;
   }
 }
 

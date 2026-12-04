@@ -188,7 +188,7 @@ def build_clear_mask(img: Any) -> Any:
     """
     cs_cdf = img.select("cs_cdf")
     has_cs = cs_cdf.unmask(-1).gte(0)
-    cs_clear = cs_cdf.gte(0.60)
+    cs_clear = cs_cdf.unmask(-1).gte(0.60)
 
     scl = img.select("SCL")
     # Exclui: 0 (sem dado), 1 (saturado/defeituoso), 3 (sombra de nuvem),
@@ -203,7 +203,7 @@ def build_clear_mask(img: Any) -> Any:
     )
 
     valid_bands = img.select("B8").mask().And(img.select("B12").mask())
-    clear_pixel = ee.Image(ee.Algorithms.If(has_cs, cs_clear, scl_clear))
+    clear_pixel = scl_clear.where(has_cs, cs_clear)
     return clear_pixel.And(valid_bands).rename("clear")
 
 
