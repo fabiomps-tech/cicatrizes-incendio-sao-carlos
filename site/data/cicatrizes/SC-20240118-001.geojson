@@ -1,0 +1,146 @@
+{
+  "type": "FeatureCollection",
+  "name": "SC-20240118-001",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id_evento": "SC-20240118-001",
+        "data_foco": "2024-01-18",
+        "data_imagem_pos": "2024-01-24",
+        "area_ha": 0.63,
+        "dnbr_medio": 0.4993,
+        "dnbr_max": 0.632,
+        "ndvi_pre_medio": 0.7014,
+        "nbr_pos_medio": 0.0451,
+        "nir_pos_medio": 0.1602,
+        "severidade": "Moderada-Alta",
+        "num_poligonos": 1,
+        "nuvens_pos_pct": 3.11,
+        "limiar_dnbr": 0.2,
+        "satelite_foco": "INPE/NOAA-20, INPE/NPP-375D",
+        "municipio": "São Carlos",
+        "uf": "SP",
+        "cod_ibge": 3548906,
+        "classe_severidade": 2,
+        "severidade_classe": "Moderada-Baixa",
+        "faixa_dnbr": "0.27 a 0.44",
+        "area_classe_ha": 0.07,
+        "pct_area_cicatriz": 11.1
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -47.906255786809965,
+              -22.044118083122587
+            ],
+            [
+              -47.90589646069631,
+              -22.044118083122587
+            ],
+            [
+              -47.90589646069631,
+              -22.04393842006576
+            ],
+            [
+              -47.906255786809965,
+              -22.04393842006576
+            ],
+            [
+              -47.906255786809965,
+              -22.044118083122587
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id_evento": "SC-20240118-001",
+        "data_foco": "2024-01-18",
+        "data_imagem_pos": "2024-01-24",
+        "area_ha": 0.63,
+        "dnbr_medio": 0.4993,
+        "dnbr_max": 0.632,
+        "ndvi_pre_medio": 0.7014,
+        "nbr_pos_medio": 0.0451,
+        "nir_pos_medio": 0.1602,
+        "severidade": "Moderada-Alta",
+        "num_poligonos": 1,
+        "nuvens_pos_pct": 3.11,
+        "limiar_dnbr": 0.2,
+        "satelite_foco": "INPE/NOAA-20, INPE/NPP-375D",
+        "municipio": "São Carlos",
+        "uf": "SP",
+        "cod_ibge": 3548906,
+        "classe_severidade": 3,
+        "severidade_classe": "Moderada-Alta",
+        "faixa_dnbr": "0.44 a 0.66",
+        "area_classe_ha": 0.55,
+        "pct_area_cicatriz": 87.3
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -47.906435449866784,
+              -22.044118083122587
+            ],
+            [
+              -47.906435449866784,
+              -22.044657072293056
+            ],
+            [
+              -47.906255786809965,
+              -22.044657072293056
+            ],
+            [
+              -47.906255786809965,
+              -22.044836735349882
+            ],
+            [
+              -47.90571679763949,
+              -22.044836735349882
+            ],
+            [
+              -47.90571679763949,
+              -22.044657072293056
+            ],
+            [
+              -47.905537134582666,
+              -22.044657072293056
+            ],
+            [
+              -47.905537134582666,
+              -22.044477409236233
+            ],
+            [
+              -47.90571679763949,
+              -22.044477409236233
+            ],
+            [
+              -47.90571679763949,
+              -22.04429774617941
+            ],
+            [
+              -47.90589646069631,
+              -22.04429774617941
+            ],
+            [
+              -47.90589646069631,
+              -22.044118083122587
+            ],
+            [
+              -47.906435449866784,
+              -22.044118083122587
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
