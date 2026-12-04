@@ -537,9 +537,29 @@ function renderCalendar() {
         state.selectedDate = iso;
         renderCalendar();
         renderList();
-        const firstEvent = entry.scars[0] || entry.pendentes[0];
+        const dayEvents = [...entry.scars, ...entry.pendentes];
+        const firstEvent = dayEvents[0];
         if (firstEvent) {
-          selectEvent(firstEvent.id_evento, true);
+          if (dayEvents.length === 1) {
+            selectEvent(firstEvent.id_evento, true);
+          } else {
+            selectEvent(firstEvent.id_evento, false);
+            const bounds = L.latLngBounds([]);
+            for (const ev of dayEvents) {
+              const scarLayer = state.scarLayers.get(ev.id_evento);
+              if (scarLayer) {
+                const b = scarLayer.getBounds();
+                if (b && b.isValid()) bounds.extend(b);
+              }
+              const pendMarker = state.pendingMarkers.get(ev.id_evento);
+              if (pendMarker) {
+                bounds.extend(pendMarker.getLatLng());
+              }
+            }
+            if (bounds.isValid()) {
+              map.fitBounds(bounds.pad(0.3), { maxZoom: 15 });
+            }
+          }
         }
       });
     }
@@ -708,9 +728,38 @@ function getCombinedFilteredEvents() {
   });
 }
 
+function syncMapVisibility(filteredEvents) {
+  const visibleIds = new Set(filteredEvents.map((item) => item.id_evento));
+
+  for (const [id, layer] of state.scarLayers.entries()) {
+    const shouldShow = visibleIds.has(id);
+    const isShown = scarsLayerGroup.hasLayer(layer);
+    if (shouldShow && !isShown) {
+      scarsLayerGroup.addLayer(layer);
+    } else if (!shouldShow && isShown) {
+      scarsLayerGroup.removeLayer(layer);
+    }
+  }
+
+  for (const [id, marker] of state.pendingMarkers.entries()) {
+    const shouldShow = visibleIds.has(id);
+    const isShown = pendingLayerGroup.hasLayer(marker);
+    if (shouldShow && !isShown) {
+      pendingLayerGroup.addLayer(marker);
+    } else if (!shouldShow && isShown) {
+      pendingLayerGroup.removeLayer(marker);
+    }
+  }
+
+  if (state.selectedId && !visibleIds.has(state.selectedId)) {
+    hideDetails();
+  }
+}
+
 function renderList() {
   const totalRealItems = state.cicatrizes.length + state.pendentes.length;
   const filtered = getCombinedFilteredEvents();
+  syncMapVisibility(filtered);
 
   els.eventList.innerHTML = "";
 
