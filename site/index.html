@@ -16,7 +16,7 @@
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
       crossorigin=""
     />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=20261204-2" />
   </head>
   <body>
     <div class="app-shell">
@@ -186,6 +186,12 @@
         <!-- Mapa Leaflet -->
         <section class="map-wrapper" aria-label="Mapa interativo de São Carlos">
           <div id="map"></div>
+          <div id="map-filter-banner" class="map-filter-banner hidden">
+            <span id="map-filter-text"></span>
+            <button id="btn-map-show-all" class="btn btn-ghost btn-sm" type="button">
+              Mostrar todos
+            </button>
+          </div>
           <div id="demo-banner" class="demo-banner hidden">
             <span>Modo demonstrativo ativo (dados ilustrativos em memória).</span>
             <button id="btn-exit-demo" class="btn btn-ghost btn-sm" type="button">
@@ -201,6 +207,6 @@
       integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
       crossorigin=""
     ></script>
-    <script src="app.js"></script>
+    <script src="app.js?v=20261204-2"></script>
   </body>
 </html>

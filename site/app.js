@@ -42,6 +42,9 @@ const els = {
   calGrid: document.getElementById("cal-grid"),
   calSummary: document.getElementById("cal-summary"),
   btnDownloadCsv: document.getElementById("btn-download-csv"),
+  mapFilterBanner: document.getElementById("map-filter-banner"),
+  mapFilterText: document.getElementById("map-filter-text"),
+  btnMapShowAll: document.getElementById("btn-map-show-all"),
   btnLoadDemo: document.getElementById("btn-load-demo"),
   btnExitDemo: document.getElementById("btn-exit-demo"),
   tabButtons: Array.from(document.querySelectorAll(".tab-btn")),
@@ -754,6 +757,18 @@ function syncMapVisibility(filteredEvents) {
   if (state.selectedId && !visibleIds.has(state.selectedId)) {
     hideDetails();
   }
+
+  if (els.mapFilterBanner && els.mapFilterText) {
+    if (state.selectedDate) {
+      const total = filteredEvents.length;
+      els.mapFilterText.textContent = `Exibindo apenas ${formatDateBr(state.selectedDate)} (${total} ${
+        total === 1 ? "evento" : "eventos"
+      })`;
+      els.mapFilterBanner.classList.remove("hidden");
+    } else {
+      els.mapFilterBanner.classList.add("hidden");
+    }
+  }
 }
 
 function renderList() {
@@ -1139,6 +1154,14 @@ els.btnClearDate.addEventListener("click", () => {
   renderCalendar();
   renderList();
 });
+
+if (els.btnMapShowAll) {
+  els.btnMapShowAll.addEventListener("click", () => {
+    state.selectedDate = null;
+    renderCalendar();
+    renderList();
+  });
+}
 
 els.calJumpSelect.addEventListener("change", (e) => {
   const ym = e.target.value;
