@@ -1,14 +1,14 @@
 # Cicatrizes de Incêndio — São Carlos (SP)
 
-Sistema automatizado de detecção de focos de calor em **São Carlos (SP)** (código IBGE `3548906`) via **NASA FIRMS (VIIRS/MODIS)**, monitoramento de passagem limpa do satélite **Sentinel-2** via **Google Earth Engine (GEE)**, vetorização de cicatrizes de queimada por **dNBR** em **GeoJSON** e publicação contínua em um mapa interativo no **GitHub Pages**.
+Sistema automatizado de detecção de focos de calor em **São Carlos (SP)** (código IBGE `3548906`) via **NASA FIRMS (VIIRS/MODIS)** e **INPE BDQueimadas**, monitoramento de passagem limpa do satélite **Sentinel-2** via **Google Earth Engine (GEE)**, vetorização de cicatrizes de queimada por **dNBR** em **GeoJSON** e publicação contínua em um mapa interativo no **GitHub Pages**.
 
 ---
 
 ## Como funciona o pipeline
 
 1. **`scripts/check_fires.py`**
-   - Consulta a API Area v2 do NASA FIRMS na bounding box de São Carlos (`data/sao_carlos_bbox.json`).
-   - Agrupa focos próximos (mesma data e distância `< 1,5 km`) em um único evento.
+   - Consulta a API Area v2 do NASA FIRMS na bounding box de São Carlos (`data/sao_carlos_bbox.json`) e os arquivos diários públicos do **INPE BDQueimadas** (filtrando pelo código IBGE `3548906`).
+   - Agrupa focos próximos de ambas as fontes (mesma data e distância `< 1,5 km`) em um único evento.
    - Registra novos eventos em `data/fila_eventos.json` com status `pendente` e sincroniza os focos pendentes em `site/data/catalogo.json`.
 
 2. **`scripts/process_scars.py`**

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
-Consulta diária de focos de calor em São Carlos (SP) via API NASA FIRMS.
+Consulta diária de focos de calor em São Carlos (SP) via NASA FIRMS e INPE BDQueimadas.
 
 Fluxo executado:
-1. Carrega a bounding box do município em `data/sao_carlos_bbox.json`.
-2. Consulta a API Area v2 do NASA FIRMS para os sensores VIIRS/MODIS configurados.
-3. Agrupa focos próximos (mesma data e raio < 1,5 km) em um único evento.
+1. Carrega a bounding box e o código IBGE do município em `data/sao_carlos_bbox.json`.
+2. Consulta a API Area v2 do NASA FIRMS (VIIRS/MODIS) e os CSVs diários públicos
+   do BDQueimadas/INPE (filtrando por `municipio_id == 3548906`).
+3. Agrupa focos próximos de ambas as fontes (mesma data e raio < 1,5 km) em um único evento.
 4. Atualiza `data/fila_eventos.json` evitando duplicidades com eventos já registrados.
 5. Sincroniza os eventos pendentes no catálogo público `site/data/catalogo.json`.
 """
@@ -21,7 +22,7 @@ import math
 import os
 import sys
 from collections import defaultdict, deque
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -43,6 +44,9 @@ QUEUE_PATH = ROOT_DIR / "data" / "fila_eventos.json"
 CATALOG_PATH = ROOT_DIR / "site" / "data" / "catalogo.json"
 
 FIRMS_AREA_URL = "https://firms.modaps.eosdis.nasa.gov/api/area/csv"
+INPE_DAILY_CSV_BASE = (
+    "https://dataserver-coids.inpe.br/queimadas/queimadas/focos/csv/diario/Brasil"
+)
 DEFAULT_SOURCES = [
     "VIIRS_SNPP_NRT",
     "VIIRS_NOAA20_NRT",
@@ -240,6 +244,126 @@ def fetch_firms_csv(
         )
 
     return parse_firms_csv(response.text, source)
+
+
+def parse_inpe_csv(
+    csv_text: str,
+    cod_ibge: int,
+    bbox: dict[str, float],
+) -> list[dict[str, Any]]:
+    """
+    Faz o parsing do CSV diário do BDQueimadas/INPE filtrando para São Carlos (IBGE).
+
+    Quando `municipio_id` estiver preenchido, filtra estritamente por `cod_ibge`;
+    caso contrário, usa a bounding box do município como fallback.
+    """
+    stripped = csv_text.strip()
+    if not stripped:
+        return []
+
+    reader = csv.DictReader(io.StringIO(stripped))
+    if not reader.fieldnames:
+        return []
+
+    fields_lower = {f.strip().lower() for f in reader.fieldnames}
+    if "lat" not in fields_lower or "lon" not in fields_lower:
+        raise RuntimeError(f"Cabeçalho inesperado no CSV do BDQueimadas: {reader.fieldnames}")
+
+    cod_ibge_str = str(cod_ibge)
+    hotspots: list[dict[str, Any]] = []
+    for row in reader:
+        try:
+            lat = float(str(row["lat"]).strip())
+            lon = float(str(row["lon"]).strip())
+            mun_id = (row.get("municipio_id") or "").strip()
+            if mun_id:
+                if mun_id != cod_ibge_str:
+                    continue
+            else:
+                if not (
+                    bbox["south"] <= lat <= bbox["north"]
+                    and bbox["west"] <= lon <= bbox["east"]
+                ):
+                    continue
+
+            dt_raw = (row.get("data_hora_gmt") or "").strip()
+            if not dt_raw:
+                continue
+            dt_parts = dt_raw.split()
+            acq_date = dt_parts[0]
+            hora_utc = dt_parts[1][:5] if len(dt_parts) > 1 and len(dt_parts[1]) >= 5 else "00:00"
+
+            sat_raw = (row.get("satelite") or "INPE").strip()
+            sat_label = sat_raw if sat_raw.upper().startswith("INPE") else f"INPE/{sat_raw}"
+
+            frp_raw = (row.get("frp") or "").strip()
+            frp = float(frp_raw) if frp_raw else 0.0
+
+            hotspots.append(
+                {
+                    "lat": lat,
+                    "lon": lon,
+                    "acq_date": acq_date,
+                    "hora_utc": hora_utc,
+                    "satelite": sat_label,
+                    "frp": frp,
+                    "confianca": "oficial (INPE)",
+                    "source": "INPE_BDQUEIMADAS",
+                }
+            )
+        except (KeyError, ValueError) as exc:
+            logger.warning("Linha ignorada no BDQueimadas por erro de formato: %s", exc)
+    return hotspots
+
+
+def fetch_inpe_bdqueimadas(
+    cod_ibge: int,
+    bbox: dict[str, float],
+    days: int,
+    target_date: str | None = None,
+) -> list[dict[str, Any]]:
+    """Consulta os arquivos CSV diários públicos do BDQueimadas (INPE)."""
+    if requests is None:
+        raise RuntimeError(
+            "Dependência 'requests' não instalada. Execute: pip install -r requirements.txt"
+        )
+
+    end_day = (
+        date.fromisoformat(target_date)
+        if target_date
+        else datetime.now(timezone.utc).date()
+    )
+    all_spots: list[dict[str, Any]] = []
+
+    for offset in range(days):
+        day_obj = end_day - timedelta(days=offset)
+        day_compact = day_obj.strftime("%Y%m%d")
+        url = f"{INPE_DAILY_CSV_BASE}/focos_diario_br_{day_compact}.csv"
+        logger.info("Consultando INPE BDQueimadas (%s)...", day_obj.isoformat())
+
+        resp = requests.get(url, timeout=60)
+        if resp.status_code == 404:
+            logger.info(
+                "Arquivo diário do BDQueimadas para %s ainda não publicado (HTTP 404).",
+                day_obj.isoformat(),
+            )
+            continue
+        if resp.status_code != 200:
+            raise RuntimeError(
+                f"Falha HTTP {resp.status_code} ao consultar BDQueimadas ({day_obj.isoformat()})."
+            )
+
+        resp.encoding = "utf-8"
+        day_spots = parse_inpe_csv(resp.text, cod_ibge=cod_ibge, bbox=bbox)
+        logger.info(
+            "BDQueimadas %s: %d foco(s) encontrado(s) em São Carlos (IBGE %s).",
+            day_obj.isoformat(),
+            len(day_spots),
+            cod_ibge,
+        )
+        all_spots.extend(day_spots)
+
+    return all_spots
 
 
 def cluster_hotspots(
@@ -511,6 +635,16 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Lista de fontes FIRMS (padrão: VIIRS_SNPP_NRT VIIRS_NOAA20_NRT VIIRS_NOAA21_NRT MODIS_NRT).",
     )
     parser.add_argument(
+        "--disable-bdqueimadas",
+        action="store_true",
+        help="Desativa a consulta complementar aos CSVs públicos do BDQueimadas (INPE).",
+    )
+    parser.add_argument(
+        "--bdqueimadas-only",
+        action="store_true",
+        help="Consulta apenas o BDQueimadas (INPE), sem exigir FIRMS_MAP_KEY.",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="Executa a consulta e exibe o resumo sem gravar arquivos.",
@@ -533,20 +667,21 @@ def main(argv: list[str] | None = None) -> int:
             return 1
 
     map_key = (os.getenv("FIRMS_MAP_KEY") or "").strip()
-    if not map_key:
+    if not args.bdqueimadas_only and not map_key:
         logger.error(
             "Variável de ambiente FIRMS_MAP_KEY não definida. "
-            "Configure-a no .env ou nos Secrets do GitHub Actions."
+            "Configure-a no .env, nos Secrets do GitHub Actions ou use --bdqueimadas-only."
         )
         return 1
 
     bbox_meta = load_json(BBOX_PATH)
     bbox = bbox_meta["bbox"]
+    cod_ibge = int(bbox_meta.get("cod_ibge", 3548906))
     logger.info(
         "Área monitorada: %s (%s) | IBGE %s | bbox=[%s, %s, %s, %s]",
         bbox_meta.get("municipio"),
         bbox_meta.get("uf"),
-        bbox_meta.get("cod_ibge"),
+        cod_ibge,
         bbox["west"],
         bbox["south"],
         bbox["east"],
@@ -554,24 +689,37 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     all_hotspots: list[dict[str, Any]] = []
-    for source in args.sources:
+    if not args.bdqueimadas_only:
+        for source in args.sources:
+            try:
+                spots = fetch_firms_csv(
+                    map_key=map_key,
+                    source=source,
+                    bbox=bbox,
+                    days=args.days,
+                    target_date=args.date,
+                )
+                logger.info("Fonte %s: %d foco(s) bruto(s) retornado(s).", source, len(spots))
+                all_hotspots.extend(spots)
+            except Exception as exc:
+                # Erros de chave/autenticação devem interromper imediatamente
+                msg = str(exc)
+                if "MAP_KEY" in msg.upper() or "401" in msg or "403" in msg:
+                    logger.error("%s", msg)
+                    return 1
+                logger.warning("Falha ao consultar %s (continuando demais fontes): %s", source, msg)
+
+    if not args.disable_bdqueimadas:
         try:
-            spots = fetch_firms_csv(
-                map_key=map_key,
-                source=source,
+            inpe_spots = fetch_inpe_bdqueimadas(
+                cod_ibge=cod_ibge,
                 bbox=bbox,
                 days=args.days,
                 target_date=args.date,
             )
-            logger.info("Fonte %s: %d foco(s) bruto(s) retornado(s).", source, len(spots))
-            all_hotspots.extend(spots)
+            all_hotspots.extend(inpe_spots)
         except Exception as exc:
-            # Erros de chave/autenticação devem interromper imediatamente
-            msg = str(exc)
-            if "MAP_KEY" in msg.upper() or "401" in msg or "403" in msg:
-                logger.error("%s", msg)
-                return 1
-            logger.warning("Falha ao consultar %s (continuando demais fontes): %s", source, msg)
+            logger.warning("Falha ao consultar INPE BDQueimadas (continuando): %s", exc)
 
     clusters = cluster_hotspots(all_hotspots, radius_km=args.radius_km)
     logger.info(

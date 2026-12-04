@@ -16,6 +16,26 @@ on:
         required: false
         default: "0.20"
         type: string
+      test_lat:
+        description: "Opcional (teste manual): latitude do foco (ex: -22.01)"
+        required: false
+        default: ""
+        type: string
+      test_lon:
+        description: "Opcional (teste manual): longitude do foco (ex: -47.89)"
+        required: false
+        default: ""
+        type: string
+      test_date:
+        description: "Opcional (teste manual): data YYYY-MM-DD (ex: 2024-08-24)"
+        required: false
+        default: ""
+        type: string
+      save_to_catalog:
+        description: "No modo manual, salvar também o resultado no catálogo público?"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -26,7 +46,7 @@ concurrency:
 
 jobs:
   detect-and-process:
-    name: Consultar FIRMS e processar Sentinel-2 (GEE)
+    name: Consultar FIRMS/BDQueimadas e processar Sentinel-2 (GEE)
     runs-on: ubuntu-latest
 
     steps:
@@ -44,7 +64,8 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Consultar focos de calor (NASA FIRMS)
+      - name: Consultar focos de calor (NASA FIRMS + INPE BDQueimadas)
+        if: ${{ inputs.test_date == '' }}
         env:
           FIRMS_MAP_KEY: ${{ secrets.FIRMS_MAP_KEY }}
         run: |
@@ -57,9 +78,21 @@ jobs:
           GEE_PRIVATE_KEY_JSON: ${{ secrets.GEE_PRIVATE_KEY_JSON }}
         run: |
           THRESHOLD="${{ github.event.inputs.dnbr_threshold || '0.20' }}"
-          python scripts/process_scars.py --dnbr-threshold "$THRESHOLD"
+          TEST_DATE="${{ inputs.test_date }}"
+          if [ -n "$TEST_DATE" ]; then
+            TEST_LAT="${{ inputs.test_lat || '-22.01' }}"
+            TEST_LON="${{ inputs.test_lon || '-47.89' }}"
+            SAVE_FLAG=""
+            if [ "${{ inputs.save_to_catalog }}" = "true" ]; then
+              SAVE_FLAG="--save-to-catalog"
+            fi
+            python scripts/process_scars.py --lat "$TEST_LAT" --lon "$TEST_LON" --date "$TEST_DATE" --dnbr-threshold "$THRESHOLD" $SAVE_FLAG
+          else
+            python scripts/process_scars.py --dnbr-threshold "$THRESHOLD"
+          fi
 
       - name: Commit e push dos resultados em data/ e site/data/
+        if: ${{ inputs.test_date == '' || inputs.save_to_catalog }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
