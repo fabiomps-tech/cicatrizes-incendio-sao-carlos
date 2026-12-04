@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Metodologia — Cicatrizes de Incêndio em São Carlos (SP)</title>
+    <meta
+      name="description"
+      content="Metodologia científica e parâmetros técnicos do sistema automático de detecção de focos (NASA FIRMS e INPE BDQueimadas) e vetorização de cicatrizes Sentinel-2 (dNBR) em São Carlos - SP."
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="doc-body">
+    <div class="doc-shell">
+      <header class="topbar">
+        <div class="topbar-brand">
+          <div class="brand-icon" aria-hidden="true">🛰️</div>
+          <div>
+            <div class="brand-title-row">
+              <h1>Metodologia Técnica — Cicatrizes de Incêndio</h1>
+              <span class="badge-ibge" title="Código Municipal IBGE">São Carlos (SP) · IBGE 3548906</span>
+            </div>
+            <p class="brand-subtitle">
+              Sensoriamento remoto orbital aplicado ao monitoramento contínuo de queimadas
+            </p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <a href="index.html" class="btn btn-primary">← Voltar ao Mapa</a>
+          <a
+            href="https://github.com/fabiomps-tech/cicatrizes-incendio-sao-carlos"
+            class="btn btn-secondary"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Código no GitHub
+          </a>
+        </div>
+      </header>
+
+      <main class="doc-container">
+        <section class="doc-section">
+          <h2>1. Visão Geral do Fluxo Automatizado</h2>
+          <p>
+            O sistema opera de forma autônoma em cinco etapas integradas, executadas diariamente às
+            <strong>07:00 BRT (10:00 UTC)</strong> via GitHub Actions, com carga histórica de
+            <strong>2025 e 2026</strong> processada a partir dos registros oficiais do INPE:
+          </p>
+          <ol class="doc-steps">
+            <li>
+              <strong>Detecção de focos ativos:</strong> consulta combinada às APIs do
+              <strong>NASA FIRMS</strong> (VIIRS SNPP, NOAA-20, NOAA-21 e MODIS) e aos arquivos
+              públicos do <strong>INPE BDQueimadas</strong> (filtrados pelo código IBGE
+              <code>3548906</code>).
+            </li>
+            <li>
+              <strong>Agrupamento espaço-temporal:</strong> focos detectados na mesma data UTC a
+              uma distância geodésica inferior a <strong>1,5 km</strong> (ligação simples) são
+              consolidados em um único evento georreferenciado (<code>SC-YYYYMMDD-NNN</code>).
+            </li>
+            <li>
+              <strong>Busca de imagem Sentinel-2 limpa:</strong> no Google Earth Engine (GEE),
+              constrói-se um buffer de <strong>3 km</strong> ao redor do centroide do evento para
+              monitorar a primeira passagem pós-fogo livre de nuvens.
+            </li>
+            <li>
+              <strong>Cálculo espectral, filtragem e classes de severidade:</strong> aplicam-se os
+              índices <code>dNBR</code>, <code>NDVI</code>, <code>NDWI</code> e escurecimento no
+              infravermelho próximo (NIR) para descartar falsos positivos e classificar a
+              intensidade da queimada em 4 níveis USGS.
+            </li>
+            <li>
+              <strong>Vetorização e publicação:</strong> os polígonos são vetorizados em escala de
+              <strong>20 m</strong> (<code>EPSG:4326</code>), gravados em GeoJSON (prontos para
+              abertura no QGIS) e publicados automaticamente no GitHub Pages.
+            </li>
+          </ol>
+        </section>
+
+        <section class="doc-section">
+          <h2>2. Fontes de Dados e Janelas Temporais</h2>
+          <div class="doc-table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th>Parâmetro</th>
+                  <th>Especificação adotada</th>
+                  <th>Objetivo técnico</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Área de monitoramento</strong></td>
+                  <td>São Carlos (SP) — IBGE <code>3548906</code><br />BBox <code>[-48.10, -22.25, -47.65, -21.73]</code></td>
+                  <td>Restringir a detecção ao território municipal.</td>
+                </tr>
+                <tr>
+                  <td><strong>Focos de calor</strong></td>
+                  <td>NASA FIRMS (Area API v2) + INPE BDQueimadas (CSVs diários e mensais)</td>
+                  <td>Ampliar cobertura multi-sensor (VIIRS, MODIS, GOES-19, NOAA) sem duplicar eventos.</td>
+                </tr>
+                <tr>
+                  <td><strong>Coleção orbital</strong></td>
+                  <td><code>COPERNICUS/S2_SR_HARMONIZED</code> (10–20 m, reflectância de superfície)</td>
+                  <td>Séries temporais radiometricamente consistentes pós-2022.</td>
+                </tr>
+                <tr>
+                  <td><strong>Máscara de nuvens</strong></td>
+                  <td><code>GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED</code> (<code>cs_cdf ≥ 0,60</code>) com fallback para banda <code>SCL</code></td>
+                  <td>Remover nuvens, sombras e cirros mantendo a classe <code>SCL = 2</code> (feições escuras / carvão).</td>
+                </tr>
+                <tr>
+                  <td><strong>Buffer por evento</strong></td>
+                  <td>Raio de <code>3.000 m</code> ao redor do centroide do foco</td>
+                  <td>Isolar o entorno do evento e evitar falsos positivos em outras regiões do município.</td>
+                </tr>
+                <tr>
+                  <td><strong>Mosaico pré-fogo</strong></td>
+                  <td>Mediana limpa de <strong>D−30 até D−1</strong></td>
+                  <td>Estabelecer a condição espectral da vegetação imediatamente antes do incêndio.</td>
+                </tr>
+                <tr>
+                  <td><strong>Imagem pós-fogo</strong></td>
+                  <td>Primeira data entre <strong>D+1 e D+20</strong> com <strong>&lt; 20%</strong> de nuvens no buffer (agrupada por data MGRS)</td>
+                  <td>Lidar com fronteiras de órbita/tiles Sentinel-2 e capturar a cicatriz fresca antes da rebrota.</td>
+                </tr>
+                <tr>
+                  <td><strong>Expiração</strong></td>
+                  <td><code>25 dias</code> após a data do foco sem passagem limpa</td>
+                  <td>Encerrar eventos persistentemente encobertos por nuvens (status <code>expirado</code>).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="doc-section">
+          <h2>3. Índices Espectrais e Filtros Anti-Falso Positivo</h2>
+          <p>
+            No Cerrado e nas áreas agrícolas de São Carlos (especialmente cana-de-açúcar e pastagens),
+            a simples diferença de NBR pode confundir incêndios reais com colheita mecânica sem fogo,
+            solo exposto, sombras urbanas ou variação de lâmina d’água. Por isso, um pixel só é
+            classificado como cicatriz quando satisfaz <strong>todas</strong> as condições abaixo:
+          </p>
+
+          <div class="formula-grid">
+            <div class="formula-box">
+              <span class="formula-title">Normalized Burn Ratio (NBR e dNBR)</span>
+              <code>NBR = (B8 − B12) / (B8 + B12)</code>
+              <code>dNBR = NBR_pré − NBR_pós &gt; 0,20</code>
+              <code>NBR_pós &lt; 0,15</code>
+            </div>
+            <div class="formula-box">
+              <span class="formula-title">Cobertura Vegetal (NDVI)</span>
+              <code>NDVI = (B8 − B4) / (B8 + B4)</code>
+              <code>NDVI_pré &gt; 0,20</code>
+              <code>dNDVI = NDVI_pré − NDVI_pós &gt; 0,05</code>
+            </div>
+            <div class="formula-box">
+              <span class="formula-title">Escurecimento no NIR (Carvão vs. Palhada)</span>
+              <code>NIR_pós = B8_pós / 10000 &lt; 0,18</code>
+              <code>NIR_pós &lt; 0,90 × NIR_pré</code>
+            </div>
+            <div class="formula-box">
+              <span class="formula-title">Máscara de Água (NDWI) e Geometria</span>
+              <code>NDWI = (B3 − B8) / (B3 + B8) &lt; 0,10</code>
+              <code>Suavização focal_mode 3×3 · Área ≥ 0,5 ha</code>
+              <code>Distância da borda ao foco ≤ 1.000 m</code>
+            </div>
+          </div>
+
+          <p class="doc-note">
+            O escurecimento no infravermelho próximo (<code>B8 &lt; 0,18</code>) é fundamental em
+            regiões canavieiras: palhada seca deixada pela colheita mecanizada reflete fortemente no
+            NIR, enquanto cinzas e carvão recentes absorvem a radiação nessa faixa espectral.
+          </p>
+        </section>
+
+        <section class="doc-section">
+          <h2>4. Classificação de Intensidade / Severidade (USGS)</h2>
+          <p>
+            Cada cicatriz validada tem sua área interna segmentada em até <strong>4 classes de
+            severidade</strong> (adaptadas de Key &amp; Benson / USGS), permitindo visualizar tanto
+            o núcleo mais severo quanto as bordas de menor impacto no mapa e no QGIS:
+          </p>
+
+          <div class="doc-table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th>Classe</th>
+                  <th>Nível de Severidade</th>
+                  <th>Faixa de dNBR</th>
+                  <th>Cor no Mapa</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>1</code></td>
+                  <td><strong>Baixa</strong></td>
+                  <td><code>0,20 ≤ dNBR &lt; 0,27</code></td>
+                  <td><span class="legend-swatch-sev-1"></span> Amarelo</td>
+                </tr>
+                <tr>
+                  <td><code>2</code></td>
+                  <td><strong>Moderada-Baixa</strong></td>
+                  <td><code>0,27 ≤ dNBR &lt; 0,44</code></td>
+                  <td><span class="legend-swatch-sev-2"></span> Laranja</td>
+                </tr>
+                <tr>
+                  <td><code>3</code></td>
+                  <td><strong>Moderada-Alta</strong></td>
+                  <td><code>0,44 ≤ dNBR &lt; 0,66</code></td>
+                  <td><span class="legend-swatch-sev-3"></span> Vermelho</td>
+                </tr>
+                <tr>
+                  <td><code>4</code></td>
+                  <td><strong>Alta</strong></td>
+                  <td><code>dNBR ≥ 0,66</code></td>
+                  <td><span class="legend-swatch-sev-4"></span> Vermelho escuro</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="doc-section">
+          <h2>5. Estrutura dos Arquivos GeoJSON (QGIS) e CSV</h2>
+          <p>
+            Cada cicatriz exportada em <code>site/data/cicatrizes/{id_evento}.geojson</code> utiliza
+            o sistema de referência geográfico <strong>WGS 84 (<code>EPSG:4326</code>)</strong> e
+            contém uma feição dissolvida por classe de severidade presente, com os seguintes atributos:
+          </p>
+          <ul class="doc-list">
+            <li><strong>Identificação e datas:</strong> <code>id_evento</code>, <code>data_foco</code>, <code>data_imagem_pos</code>, <code>satelite_foco</code>.</li>
+            <li><strong>Métricas totais do evento:</strong> <code>area_ha</code> (área geodésica em hectares), <code>dnbr_medio</code>, <code>dnbr_max</code>, <code>severidade</code>, <code>nuvens_pos_pct</code>.</li>
+            <li><strong>Métricas por zona de intensidade:</strong> <code>classe_severidade</code> (1–4), <code>severidade_classe</code>, <code>faixa_dnbr</code>, <code>area_classe_ha</code>, <code>pct_area_cicatriz</code>.</li>
+            <li><strong>Diagnóstico espectral e território:</strong> <code>ndvi_pre_medio</code>, <code>nbr_pos_medio</code>, <code>nir_pos_medio</code>, <code>municipio</code>, <code>uf</code>, <code>cod_ibge</code> (<code>3548906</code>).</li>
+          </ul>
+          <p class="doc-note">
+            No QGIS, basta arrastar qualquer arquivo <code>.geojson</code> baixado para o canvas e
+            aplicar simbologia <em>Categorizado</em> pelo campo <code>severidade_classe</code> (ou
+            <code>classe_severidade</code>).
+          </p>
+        </section>
+
+        <section class="doc-section">
+          <h2>6. Limitações Conhecidas e Referências</h2>
+          <ul class="doc-list">
+            <li>
+              <strong>Cobertura de nuvens:</strong> períodos chuvosos podem impedir imagem limpa em
+              até 25 dias, levando à expiração do evento sem vetorização.
+            </li>
+            <li>
+              <strong>Queimadas muito pequenas ou sob dossel fechado:</strong> eventos abaixo de
+              <code>0,5 ha</code> ou incêndios rasteiros sob copa densa sem alteração do dossel
+              podem não atingir os limiares espectrais de 20 m do Sentinel-2.
+            </li>
+            <li>
+              <strong>Referências principais:</strong> Key, C. H. &amp; Benson, N. C. (2006)
+              <em>Landscape Assessment (LA) — Normalized Burn Ratio (NBR)</em>, USDA Forest Service;
+              Copernicus Sentinel-2 SR Harmonized; Google Cloud Score+; NASA FIRMS; Programa
+              Queimadas / INPE.
+            </li>
+          </ul>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
