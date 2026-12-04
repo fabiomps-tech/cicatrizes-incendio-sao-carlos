@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-04T18:26:09Z",
+  "atualizado_em": "2026-12-04T18:50:20Z",
   "municipio": "São Carlos",
   "uf": "SP",
   "cod_ibge": 3548906,
@@ -39,8 +39,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:09:59Z",
-      "ultima_verificacao_gee": "2026-12-04T18:09:59Z",
+      "atualizado_em": "2026-12-04T18:36:34Z",
+      "ultima_verificacao_gee": "2026-12-04T18:36:34Z",
       "data_imagem_pos": "2026-10-20",
       "area_ha": 0.85,
       "dnbr_medio": 0.4905,
@@ -48,7 +48,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2026-10-20 (0.1% nuvens no buffer).",
       "dnbr_max": 0.5805,
       "severidade": "Moderada-Alta",
-      "nuvens_pos_pct": 0.08
+      "nuvens_pos_pct": 0.08,
+      "severidade_classes": {
+        "baixa_ha": 0.0,
+        "moderada_baixa_ha": 0.0,
+        "moderada_alta_ha": 0.85,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20260927-002",
@@ -131,8 +137,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:10:29Z",
-      "ultima_verificacao_gee": "2026-12-04T18:10:29Z",
+      "atualizado_em": "2026-12-04T18:36:48Z",
+      "ultima_verificacao_gee": "2026-12-04T18:36:48Z",
       "data_imagem_pos": "2026-09-17",
       "area_ha": 27.3,
       "dnbr_medio": 0.3233,
@@ -140,7 +146,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2026-09-17 (0.0% nuvens no buffer).",
       "dnbr_max": 0.6994,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 6.75,
+        "moderada_baixa_ha": 17.75,
+        "moderada_alta_ha": 2.73,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20260820-001",
@@ -154,8 +166,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:10:41Z",
-      "ultima_verificacao_gee": "2026-12-04T18:10:41Z",
+      "atualizado_em": "2026-12-04T18:37:04Z",
+      "ultima_verificacao_gee": "2026-12-04T18:37:04Z",
       "data_imagem_pos": "2026-08-31",
       "area_ha": 7.73,
       "dnbr_medio": 0.4797,
@@ -163,7 +175,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2026-08-31 (0.0% nuvens no buffer).",
       "dnbr_max": 0.8182,
       "severidade": "Moderada-Alta",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 0.11,
+        "moderada_baixa_ha": 2.77,
+        "moderada_alta_ha": 3.32,
+        "alta_ha": 1.51
+      }
     },
     {
       "id_evento": "SC-20260819-001",
@@ -177,8 +195,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:10:55Z",
-      "ultima_verificacao_gee": "2026-12-04T18:10:55Z",
+      "atualizado_em": "2026-12-04T18:37:20Z",
+      "ultima_verificacao_gee": "2026-12-04T18:37:20Z",
       "data_imagem_pos": "2026-08-21",
       "area_ha": 0.59,
       "dnbr_medio": 0.3511,
@@ -186,7 +204,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2026-08-21 (0.6% nuvens no buffer).",
       "dnbr_max": 0.6014,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.58
+      "nuvens_pos_pct": 0.58,
+      "severidade_classes": {
+        "baixa_ha": 0.04,
+        "moderada_baixa_ha": 0.37,
+        "moderada_alta_ha": 0.18,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20260816-001",
@@ -200,8 +224,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:11:05Z",
-      "ultima_verificacao_gee": "2026-12-04T18:11:05Z",
+      "atualizado_em": "2026-12-04T18:37:31Z",
+      "ultima_verificacao_gee": "2026-12-04T18:37:31Z",
       "data_imagem_pos": "2026-08-31",
       "area_ha": 50.97,
       "dnbr_medio": 0.3431,
@@ -209,7 +233,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2026-08-31 (0.0% nuvens no buffer).",
       "dnbr_max": 0.6221,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 6.2,
+        "moderada_baixa_ha": 40.7,
+        "moderada_alta_ha": 3.95,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20260811-001",
@@ -246,8 +276,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:11:18Z",
-      "ultima_verificacao_gee": "2026-12-04T18:11:18Z",
+      "atualizado_em": "2026-12-04T18:37:51Z",
+      "ultima_verificacao_gee": "2026-12-04T18:37:51Z",
       "data_imagem_pos": "2026-08-08",
       "area_ha": 30.52,
       "dnbr_medio": 0.4679,
@@ -255,7 +285,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2026-08-08 (0.0% nuvens no buffer).",
       "dnbr_max": 0.8573,
       "severidade": "Moderada-Alta",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 1.96,
+        "moderada_baixa_ha": 11.06,
+        "moderada_alta_ha": 15.28,
+        "alta_ha": 2.15
+      }
     },
     {
       "id_evento": "SC-20260722-001",
@@ -269,8 +305,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:11:28Z",
-      "ultima_verificacao_gee": "2026-12-04T18:11:28Z",
+      "atualizado_em": "2026-12-04T18:38:03Z",
+      "ultima_verificacao_gee": "2026-12-04T18:38:03Z",
       "data_imagem_pos": "2026-07-27",
       "area_ha": 1.15,
       "dnbr_medio": 0.5115,
@@ -278,7 +314,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2026-07-27 (0.0% nuvens no buffer).",
       "dnbr_max": 0.6155,
       "severidade": "Moderada-Alta",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 0.0,
+        "moderada_baixa_ha": 0.0,
+        "moderada_alta_ha": 1.14,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20260717-001",
@@ -292,8 +334,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:11:37Z",
-      "ultima_verificacao_gee": "2026-12-04T18:11:37Z",
+      "atualizado_em": "2026-12-04T18:38:11Z",
+      "ultima_verificacao_gee": "2026-12-04T18:38:11Z",
       "data_imagem_pos": "2026-07-19",
       "area_ha": 15.65,
       "dnbr_medio": 0.4731,
@@ -301,7 +343,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2026-07-19 (0.0% nuvens no buffer).",
       "dnbr_max": 0.7248,
       "severidade": "Moderada-Alta",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 0.33,
+        "moderada_baixa_ha": 4.54,
+        "moderada_alta_ha": 10.63,
+        "alta_ha": 0.11
+      }
     },
     {
       "id_evento": "SC-20260605-001",
@@ -361,8 +409,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:12:01Z",
-      "ultima_verificacao_gee": "2026-12-04T18:12:01Z",
+      "atualizado_em": "2026-12-04T18:38:20Z",
+      "ultima_verificacao_gee": "2026-12-04T18:38:20Z",
       "data_imagem_pos": "2026-05-28",
       "area_ha": 1.96,
       "dnbr_medio": 0.4478,
@@ -370,7 +418,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2026-05-28 (0.0% nuvens no buffer).",
       "dnbr_max": 0.5957,
       "severidade": "Moderada-Alta",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 0.0,
+        "moderada_baixa_ha": 0.66,
+        "moderada_alta_ha": 1.29,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20260502-001",
@@ -384,8 +438,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:12:11Z",
-      "ultima_verificacao_gee": "2026-12-04T18:12:11Z",
+      "atualizado_em": "2026-12-04T18:38:37Z",
+      "ultima_verificacao_gee": "2026-12-04T18:38:37Z",
       "data_imagem_pos": "2026-05-03",
       "area_ha": 10.14,
       "dnbr_medio": 0.4994,
@@ -393,7 +447,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2026-05-03 (0.0% nuvens no buffer).",
       "dnbr_max": 0.7745,
       "severidade": "Moderada-Alta",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 0.0,
+        "moderada_baixa_ha": 2.03,
+        "moderada_alta_ha": 7.67,
+        "alta_ha": 0.41
+      }
     },
     {
       "id_evento": "SC-20260329-003",
@@ -407,8 +467,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:12:18Z",
-      "ultima_verificacao_gee": "2026-12-04T18:12:18Z",
+      "atualizado_em": "2026-12-04T18:38:55Z",
+      "ultima_verificacao_gee": "2026-12-04T18:38:55Z",
       "data_imagem_pos": "2026-04-18",
       "area_ha": 3.92,
       "dnbr_medio": 0.2877,
@@ -416,7 +476,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2026-04-18 (0.0% nuvens no buffer).",
       "dnbr_max": 0.3769,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 1.14,
+        "moderada_baixa_ha": 2.77,
+        "moderada_alta_ha": 0.0,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20260329-002",
@@ -453,8 +519,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:12:42Z",
-      "ultima_verificacao_gee": "2026-12-04T18:12:42Z",
+      "atualizado_em": "2026-12-04T18:39:08Z",
+      "ultima_verificacao_gee": "2026-12-04T18:39:08Z",
       "data_imagem_pos": "2026-04-03",
       "area_ha": 20.89,
       "dnbr_medio": 0.6035,
@@ -462,7 +528,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2026-04-03 (6.5% nuvens no buffer).",
       "dnbr_max": 1.0165,
       "severidade": "Moderada-Alta",
-      "nuvens_pos_pct": 6.46
+      "nuvens_pos_pct": 6.46,
+      "severidade_classes": {
+        "baixa_ha": 0.37,
+        "moderada_baixa_ha": 3.58,
+        "moderada_alta_ha": 8.46,
+        "alta_ha": 8.42
+      }
     },
     {
       "id_evento": "SC-20260328-001",
@@ -476,8 +548,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:12:53Z",
-      "ultima_verificacao_gee": "2026-12-04T18:12:53Z",
+      "atualizado_em": "2026-12-04T18:39:21Z",
+      "ultima_verificacao_gee": "2026-12-04T18:39:21Z",
       "data_imagem_pos": "2026-03-29",
       "area_ha": 0.67,
       "dnbr_medio": 0.4634,
@@ -485,7 +557,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2026-03-29 (0.0% nuvens no buffer).",
       "dnbr_max": 0.7174,
       "severidade": "Moderada-Alta",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 0.0,
+        "moderada_baixa_ha": 0.07,
+        "moderada_alta_ha": 0.52,
+        "alta_ha": 0.07
+      }
     },
     {
       "id_evento": "SC-20260327-001",
@@ -706,8 +784,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:14:05Z",
-      "ultima_verificacao_gee": "2026-12-04T18:14:05Z",
+      "atualizado_em": "2026-12-04T18:39:33Z",
+      "ultima_verificacao_gee": "2026-12-04T18:39:33Z",
       "data_imagem_pos": "2025-10-15",
       "area_ha": 34.25,
       "dnbr_medio": 0.4816,
@@ -715,7 +793,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-10-15 (0.0% nuvens no buffer).",
       "dnbr_max": 0.79,
       "severidade": "Moderada-Alta",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 1.77,
+        "moderada_baixa_ha": 11.31,
+        "moderada_alta_ha": 18.59,
+        "alta_ha": 2.48
+      }
     },
     {
       "id_evento": "SC-20251003-001",
@@ -729,8 +813,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:14:19Z",
-      "ultima_verificacao_gee": "2026-12-04T18:14:19Z",
+      "atualizado_em": "2026-12-04T18:40:01Z",
+      "ultima_verificacao_gee": "2026-12-04T18:40:01Z",
       "data_imagem_pos": "2025-10-05",
       "area_ha": 68.05,
       "dnbr_medio": 0.6971,
@@ -738,7 +822,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-10-05 (0.0% nuvens no buffer).",
       "dnbr_max": 0.9042,
       "severidade": "Alta",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 0.22,
+        "moderada_baixa_ha": 3.73,
+        "moderada_alta_ha": 14.61,
+        "alta_ha": 49.31
+      }
     },
     {
       "id_evento": "SC-20251002-001",
@@ -798,8 +888,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:14:48Z",
-      "ultima_verificacao_gee": "2026-12-04T18:14:48Z",
+      "atualizado_em": "2026-12-04T18:40:14Z",
+      "ultima_verificacao_gee": "2026-12-04T18:40:14Z",
       "data_imagem_pos": "2025-10-05",
       "area_ha": 105.79,
       "dnbr_medio": 0.4184,
@@ -807,7 +897,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-10-05 (0.0% nuvens no buffer).",
       "dnbr_max": 0.8669,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 10.4,
+        "moderada_baixa_ha": 55.06,
+        "moderada_alta_ha": 37.36,
+        "alta_ha": 2.69
+      }
     },
     {
       "id_evento": "SC-20250930-002",
@@ -821,8 +917,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:14:56Z",
-      "ultima_verificacao_gee": "2026-12-04T18:14:56Z",
+      "atualizado_em": "2026-12-04T18:40:24Z",
+      "ultima_verificacao_gee": "2026-12-04T18:40:24Z",
       "data_imagem_pos": "2025-10-05",
       "area_ha": 120.43,
       "dnbr_medio": 0.3323,
@@ -830,7 +926,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-10-05 (0.0% nuvens no buffer).",
       "dnbr_max": 0.8371,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 37.85,
+        "moderada_baixa_ha": 63.68,
+        "moderada_alta_ha": 18.43,
+        "alta_ha": 0.15
+      }
     },
     {
       "id_evento": "SC-20250930-001",
@@ -844,8 +946,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:15:03Z",
-      "ultima_verificacao_gee": "2026-12-04T18:15:03Z",
+      "atualizado_em": "2026-12-04T18:40:50Z",
+      "ultima_verificacao_gee": "2026-12-04T18:40:50Z",
       "data_imagem_pos": "2025-10-05",
       "area_ha": 107.31,
       "dnbr_medio": 0.4171,
@@ -853,7 +955,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-10-05 (0.0% nuvens no buffer).",
       "dnbr_max": 0.8757,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 11.32,
+        "moderada_baixa_ha": 55.14,
+        "moderada_alta_ha": 37.51,
+        "alta_ha": 3.06
+      }
     },
     {
       "id_evento": "SC-20250921-005",
@@ -867,8 +975,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:15:09Z",
-      "ultima_verificacao_gee": "2026-12-04T18:15:09Z",
+      "atualizado_em": "2026-12-04T18:41:14Z",
+      "ultima_verificacao_gee": "2026-12-04T18:41:14Z",
       "data_imagem_pos": "2025-09-30",
       "area_ha": 89.79,
       "dnbr_medio": 0.3917,
@@ -876,7 +984,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-09-30 (0.0% nuvens no buffer).",
       "dnbr_max": 0.7825,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 9.58,
+        "moderada_baixa_ha": 52.36,
+        "moderada_alta_ha": 25.46,
+        "alta_ha": 2.15
+      }
     },
     {
       "id_evento": "SC-20250921-004",
@@ -890,8 +1004,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:15:19Z",
-      "ultima_verificacao_gee": "2026-12-04T18:15:19Z",
+      "atualizado_em": "2026-12-04T18:41:31Z",
+      "ultima_verificacao_gee": "2026-12-04T18:41:31Z",
       "data_imagem_pos": "2025-09-30",
       "area_ha": 62.73,
       "dnbr_medio": 0.438,
@@ -899,7 +1013,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-09-30 (6.9% nuvens no buffer).",
       "dnbr_max": 0.7809,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 6.89
+      "nuvens_pos_pct": 6.89,
+      "severidade_classes": {
+        "baixa_ha": 9.64,
+        "moderada_baixa_ha": 23.38,
+        "moderada_alta_ha": 26.37,
+        "alta_ha": 3.18
+      }
     },
     {
       "id_evento": "SC-20250921-003",
@@ -913,8 +1033,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:15:30Z",
-      "ultima_verificacao_gee": "2026-12-04T18:15:30Z",
+      "atualizado_em": "2026-12-04T18:41:48Z",
+      "ultima_verificacao_gee": "2026-12-04T18:41:48Z",
       "data_imagem_pos": "2025-09-25",
       "area_ha": 8.4,
       "dnbr_medio": 0.3625,
@@ -922,7 +1042,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-09-25 (9.1% nuvens no buffer).",
       "dnbr_max": 0.5129,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 9.14
+      "nuvens_pos_pct": 9.14,
+      "severidade_classes": {
+        "baixa_ha": 1.0,
+        "moderada_baixa_ha": 6.57,
+        "moderada_alta_ha": 0.81,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20250921-002",
@@ -936,8 +1062,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:15:42Z",
-      "ultima_verificacao_gee": "2026-12-04T18:15:42Z",
+      "atualizado_em": "2026-12-04T18:42:01Z",
+      "ultima_verificacao_gee": "2026-12-04T18:42:01Z",
       "data_imagem_pos": "2025-09-25",
       "area_ha": 32.11,
       "dnbr_medio": 0.4464,
@@ -945,7 +1071,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-09-25 (0.0% nuvens no buffer).",
       "dnbr_max": 0.7226,
       "severidade": "Moderada-Alta",
-      "nuvens_pos_pct": 0.02
+      "nuvens_pos_pct": 0.02,
+      "severidade_classes": {
+        "baixa_ha": 1.81,
+        "moderada_baixa_ha": 12.73,
+        "moderada_alta_ha": 17.31,
+        "alta_ha": 0.18
+      }
     },
     {
       "id_evento": "SC-20250921-001",
@@ -982,8 +1114,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:16:00Z",
-      "ultima_verificacao_gee": "2026-12-04T18:16:00Z",
+      "atualizado_em": "2026-12-04T18:42:14Z",
+      "ultima_verificacao_gee": "2026-12-04T18:42:14Z",
       "data_imagem_pos": "2025-09-25",
       "area_ha": 4.99,
       "dnbr_medio": 0.3201,
@@ -991,7 +1123,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-09-25 (0.0% nuvens no buffer).",
       "dnbr_max": 0.53,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 0.92,
+        "moderada_baixa_ha": 3.73,
+        "moderada_alta_ha": 0.33,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20250918-001",
@@ -1005,8 +1143,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:16:08Z",
-      "ultima_verificacao_gee": "2026-12-04T18:16:08Z",
+      "atualizado_em": "2026-12-04T18:42:23Z",
+      "ultima_verificacao_gee": "2026-12-04T18:42:23Z",
       "data_imagem_pos": "2025-09-30",
       "area_ha": 106.03,
       "dnbr_medio": 0.4543,
@@ -1014,7 +1152,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-09-30 (0.0% nuvens no buffer).",
       "dnbr_max": 0.7885,
       "severidade": "Moderada-Alta",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 5.06,
+        "moderada_baixa_ha": 37.74,
+        "moderada_alta_ha": 61.88,
+        "alta_ha": 1.07
+      }
     },
     {
       "id_evento": "SC-20250917-002",
@@ -1028,8 +1172,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:16:21Z",
-      "ultima_verificacao_gee": "2026-12-04T18:16:21Z",
+      "atualizado_em": "2026-12-04T18:42:40Z",
+      "ultima_verificacao_gee": "2026-12-04T18:42:40Z",
       "data_imagem_pos": "2025-09-30",
       "area_ha": 106.03,
       "dnbr_medio": 0.4543,
@@ -1037,7 +1181,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-09-30 (0.0% nuvens no buffer).",
       "dnbr_max": 0.7885,
       "severidade": "Moderada-Alta",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 5.06,
+        "moderada_baixa_ha": 37.74,
+        "moderada_alta_ha": 61.88,
+        "alta_ha": 1.07
+      }
     },
     {
       "id_evento": "SC-20250917-001",
@@ -1074,8 +1224,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:16:38Z",
-      "ultima_verificacao_gee": "2026-12-04T18:16:38Z",
+      "atualizado_em": "2026-12-04T18:42:57Z",
+      "ultima_verificacao_gee": "2026-12-04T18:42:57Z",
       "data_imagem_pos": "2025-09-15",
       "area_ha": 1.15,
       "dnbr_medio": 0.2979,
@@ -1083,7 +1233,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-09-15 (0.0% nuvens no buffer).",
       "dnbr_max": 0.4903,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 0.41,
+        "moderada_baixa_ha": 0.59,
+        "moderada_alta_ha": 0.15,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20250914-001",
@@ -1120,8 +1276,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:17:12Z",
-      "ultima_verificacao_gee": "2026-12-04T18:17:12Z",
+      "atualizado_em": "2026-12-04T18:43:09Z",
+      "ultima_verificacao_gee": "2026-12-04T18:43:09Z",
       "data_imagem_pos": "2025-09-15",
       "area_ha": 1.96,
       "dnbr_medio": 0.247,
@@ -1129,7 +1285,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-09-15 (0.0% nuvens no buffer).",
       "dnbr_max": 0.3536,
       "severidade": "Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 1.62,
+        "moderada_baixa_ha": 0.33,
+        "moderada_alta_ha": 0.0,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20250912-003",
@@ -1143,8 +1305,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:17:20Z",
-      "ultima_verificacao_gee": "2026-12-04T18:17:20Z",
+      "atualizado_em": "2026-12-04T18:43:19Z",
+      "ultima_verificacao_gee": "2026-12-04T18:43:19Z",
       "data_imagem_pos": "2025-09-15",
       "area_ha": 22.49,
       "dnbr_medio": 0.3697,
@@ -1152,7 +1314,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-09-15 (0.0% nuvens no buffer).",
       "dnbr_max": 0.6896,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 5.09,
+        "moderada_baixa_ha": 11.91,
+        "moderada_alta_ha": 5.39,
+        "alta_ha": 0.04
+      }
     },
     {
       "id_evento": "SC-20250912-002",
@@ -1166,8 +1334,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:17:31Z",
-      "ultima_verificacao_gee": "2026-12-04T18:17:31Z",
+      "atualizado_em": "2026-12-04T18:43:32Z",
+      "ultima_verificacao_gee": "2026-12-04T18:43:32Z",
       "data_imagem_pos": "2025-09-15",
       "area_ha": 50.21,
       "dnbr_medio": 0.3218,
@@ -1175,7 +1343,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-09-15 (0.0% nuvens no buffer).",
       "dnbr_max": 0.6087,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 8.49,
+        "moderada_baixa_ha": 39.7,
+        "moderada_alta_ha": 1.88,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20250912-001",
@@ -1189,8 +1363,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:17:39Z",
-      "ultima_verificacao_gee": "2026-12-04T18:17:39Z",
+      "atualizado_em": "2026-12-04T18:43:43Z",
+      "ultima_verificacao_gee": "2026-12-04T18:43:43Z",
       "data_imagem_pos": "2025-09-15",
       "area_ha": 92.2,
       "dnbr_medio": 0.4548,
@@ -1198,7 +1372,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-09-15 (0.0% nuvens no buffer).",
       "dnbr_max": 0.753,
       "severidade": "Moderada-Alta",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 3.76,
+        "moderada_baixa_ha": 36.17,
+        "moderada_alta_ha": 51.48,
+        "alta_ha": 0.55
+      }
     },
     {
       "id_evento": "SC-20250911-006",
@@ -1235,8 +1415,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:17:55Z",
-      "ultima_verificacao_gee": "2026-12-04T18:17:55Z",
+      "atualizado_em": "2026-12-04T18:43:51Z",
+      "ultima_verificacao_gee": "2026-12-04T18:43:51Z",
       "data_imagem_pos": "2025-09-15",
       "area_ha": 91.24,
       "dnbr_medio": 0.4552,
@@ -1244,7 +1424,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-09-15 (0.0% nuvens no buffer).",
       "dnbr_max": 0.753,
       "severidade": "Moderada-Alta",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 3.76,
+        "moderada_baixa_ha": 35.62,
+        "moderada_alta_ha": 51.07,
+        "alta_ha": 0.55
+      }
     },
     {
       "id_evento": "SC-20250911-004",
@@ -1258,8 +1444,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:18:04Z",
-      "ultima_verificacao_gee": "2026-12-04T18:18:04Z",
+      "atualizado_em": "2026-12-04T18:44:07Z",
+      "ultima_verificacao_gee": "2026-12-04T18:44:07Z",
       "data_imagem_pos": "2025-09-15",
       "area_ha": 24.76,
       "dnbr_medio": 0.3257,
@@ -1267,7 +1453,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-09-15 (0.0% nuvens no buffer).",
       "dnbr_max": 0.713,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 5.57,
+        "moderada_baixa_ha": 16.79,
+        "moderada_alta_ha": 2.33,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20250911-003",
@@ -1281,8 +1473,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:18:09Z",
-      "ultima_verificacao_gee": "2026-12-04T18:18:09Z",
+      "atualizado_em": "2026-12-04T18:44:16Z",
+      "ultima_verificacao_gee": "2026-12-04T18:44:16Z",
       "data_imagem_pos": "2025-09-15",
       "area_ha": 22.49,
       "dnbr_medio": 0.3697,
@@ -1290,7 +1482,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-09-15 (0.0% nuvens no buffer).",
       "dnbr_max": 0.6896,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 5.09,
+        "moderada_baixa_ha": 11.91,
+        "moderada_alta_ha": 5.39,
+        "alta_ha": 0.04
+      }
     },
     {
       "id_evento": "SC-20250911-002",
@@ -1304,8 +1502,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:18:19Z",
-      "ultima_verificacao_gee": "2026-12-04T18:18:19Z",
+      "atualizado_em": "2026-12-04T18:44:26Z",
+      "ultima_verificacao_gee": "2026-12-04T18:44:26Z",
       "data_imagem_pos": "2025-09-15",
       "area_ha": 9.51,
       "dnbr_medio": 0.3258,
@@ -1313,7 +1511,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-09-15 (0.0% nuvens no buffer).",
       "dnbr_max": 0.5675,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 1.22,
+        "moderada_baixa_ha": 7.97,
+        "moderada_alta_ha": 0.3,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20250911-001",
@@ -1327,8 +1531,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:18:28Z",
-      "ultima_verificacao_gee": "2026-12-04T18:18:28Z",
+      "atualizado_em": "2026-12-04T18:44:34Z",
+      "ultima_verificacao_gee": "2026-12-04T18:44:34Z",
       "data_imagem_pos": "2025-09-15",
       "area_ha": 50.21,
       "dnbr_medio": 0.3218,
@@ -1336,7 +1540,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-09-15 (0.0% nuvens no buffer).",
       "dnbr_max": 0.6087,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 8.49,
+        "moderada_baixa_ha": 39.7,
+        "moderada_alta_ha": 1.88,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20250910-001",
@@ -1350,8 +1560,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:18:37Z",
-      "ultima_verificacao_gee": "2026-12-04T18:18:37Z",
+      "atualizado_em": "2026-12-04T18:44:45Z",
+      "ultima_verificacao_gee": "2026-12-04T18:44:45Z",
       "data_imagem_pos": "2025-09-15",
       "area_ha": 52.02,
       "dnbr_medio": 0.339,
@@ -1359,7 +1569,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-09-15 (0.0% nuvens no buffer).",
       "dnbr_max": 0.6183,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 6.83,
+        "moderada_baixa_ha": 41.29,
+        "moderada_alta_ha": 3.77,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20250908-001",
@@ -1373,8 +1589,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:18:46Z",
-      "ultima_verificacao_gee": "2026-12-04T18:18:46Z",
+      "atualizado_em": "2026-12-04T18:45:05Z",
+      "ultima_verificacao_gee": "2026-12-04T18:45:05Z",
       "data_imagem_pos": "2025-09-10",
       "area_ha": 4.59,
       "dnbr_medio": 0.3386,
@@ -1382,7 +1598,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-09-10 (0.0% nuvens no buffer).",
       "dnbr_max": 0.5475,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 0.7,
+        "moderada_baixa_ha": 3.21,
+        "moderada_alta_ha": 0.66,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20250906-002",
@@ -1396,8 +1618,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:18:53Z",
-      "ultima_verificacao_gee": "2026-12-04T18:18:53Z",
+      "atualizado_em": "2026-12-04T18:45:18Z",
+      "ultima_verificacao_gee": "2026-12-04T18:45:18Z",
       "data_imagem_pos": "2025-09-10",
       "area_ha": 3.29,
       "dnbr_medio": 0.3029,
@@ -1405,7 +1627,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-09-10 (0.0% nuvens no buffer).",
       "dnbr_max": 0.4213,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 0.26,
+        "moderada_baixa_ha": 3.02,
+        "moderada_alta_ha": 0.0,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20250906-001",
@@ -1419,8 +1647,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:19:02Z",
-      "ultima_verificacao_gee": "2026-12-04T18:19:02Z",
+      "atualizado_em": "2026-12-04T18:45:41Z",
+      "ultima_verificacao_gee": "2026-12-04T18:45:41Z",
       "data_imagem_pos": "2025-09-10",
       "area_ha": 15.98,
       "dnbr_medio": 0.3043,
@@ -1428,7 +1656,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-09-10 (0.0% nuvens no buffer).",
       "dnbr_max": 0.4945,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 5.53,
+        "moderada_baixa_ha": 10.41,
+        "moderada_alta_ha": 0.0,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20250905-003",
@@ -1442,8 +1676,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:19:11Z",
-      "ultima_verificacao_gee": "2026-12-04T18:19:11Z",
+      "atualizado_em": "2026-12-04T18:45:49Z",
+      "ultima_verificacao_gee": "2026-12-04T18:45:49Z",
       "data_imagem_pos": "2025-09-10",
       "area_ha": 19.75,
       "dnbr_medio": 0.4795,
@@ -1451,7 +1685,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-09-10 (0.0% nuvens no buffer).",
       "dnbr_max": 0.8823,
       "severidade": "Moderada-Alta",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 0.04,
+        "moderada_baixa_ha": 6.06,
+        "moderada_alta_ha": 12.86,
+        "alta_ha": 0.74
+      }
     },
     {
       "id_evento": "SC-20250905-002",
@@ -1465,8 +1705,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:19:16Z",
-      "ultima_verificacao_gee": "2026-12-04T18:19:16Z",
+      "atualizado_em": "2026-12-04T18:46:00Z",
+      "ultima_verificacao_gee": "2026-12-04T18:46:00Z",
       "data_imagem_pos": "2025-09-10",
       "area_ha": 16.39,
       "dnbr_medio": 0.3169,
@@ -1474,7 +1714,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-09-10 (0.0% nuvens no buffer).",
       "dnbr_max": 0.5129,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 4.65,
+        "moderada_baixa_ha": 11.4,
+        "moderada_alta_ha": 0.3,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20250905-001",
@@ -1488,8 +1734,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:19:24Z",
-      "ultima_verificacao_gee": "2026-12-04T18:19:24Z",
+      "atualizado_em": "2026-12-04T18:46:12Z",
+      "ultima_verificacao_gee": "2026-12-04T18:46:12Z",
       "data_imagem_pos": "2025-09-10",
       "area_ha": 4.51,
       "dnbr_medio": 0.3591,
@@ -1497,7 +1743,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-09-10 (0.0% nuvens no buffer).",
       "dnbr_max": 0.6165,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 0.48,
+        "moderada_baixa_ha": 3.58,
+        "moderada_alta_ha": 0.44,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20250903-003",
@@ -1534,8 +1786,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:19:42Z",
-      "ultima_verificacao_gee": "2026-12-04T18:19:42Z",
+      "atualizado_em": "2026-12-04T18:46:25Z",
+      "ultima_verificacao_gee": "2026-12-04T18:46:25Z",
       "data_imagem_pos": "2025-09-05",
       "area_ha": 21.42,
       "dnbr_medio": 0.4312,
@@ -1543,7 +1795,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-09-05 (0.0% nuvens no buffer).",
       "dnbr_max": 0.8046,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 1.29,
+        "moderada_baixa_ha": 8.94,
+        "moderada_alta_ha": 10.98,
+        "alta_ha": 0.15
+      }
     },
     {
       "id_evento": "SC-20250903-001",
@@ -1603,8 +1861,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:20:06Z",
-      "ultima_verificacao_gee": "2026-12-04T18:20:06Z",
+      "atualizado_em": "2026-12-04T18:46:36Z",
+      "ultima_verificacao_gee": "2026-12-04T18:46:36Z",
       "data_imagem_pos": "2025-08-31",
       "area_ha": 11.37,
       "dnbr_medio": 0.4413,
@@ -1612,7 +1870,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-08-31 (0.0% nuvens no buffer).",
       "dnbr_max": 0.683,
       "severidade": "Moderada-Alta",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 0.11,
+        "moderada_baixa_ha": 5.1,
+        "moderada_alta_ha": 6.13,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20250828-001",
@@ -1649,8 +1913,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:20:22Z",
-      "ultima_verificacao_gee": "2026-12-04T18:20:22Z",
+      "atualizado_em": "2026-12-04T18:46:45Z",
+      "ultima_verificacao_gee": "2026-12-04T18:46:45Z",
       "data_imagem_pos": "2025-08-31",
       "area_ha": 350.9,
       "dnbr_medio": 0.6833,
@@ -1658,7 +1922,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-08-31 (0.0% nuvens no buffer).",
       "dnbr_max": 1.0644,
       "severidade": "Alta",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 4.91,
+        "moderada_baixa_ha": 34.51,
+        "moderada_alta_ha": 96.55,
+        "alta_ha": 214.02
+      }
     },
     {
       "id_evento": "SC-20250823-003",
@@ -1672,8 +1942,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:20:36Z",
-      "ultima_verificacao_gee": "2026-12-04T18:20:36Z",
+      "atualizado_em": "2026-12-04T18:46:53Z",
+      "ultima_verificacao_gee": "2026-12-04T18:46:53Z",
       "data_imagem_pos": "2025-08-26",
       "area_ha": 2.89,
       "dnbr_medio": 0.3263,
@@ -1681,7 +1951,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-08-26 (5.6% nuvens no buffer).",
       "dnbr_max": 0.5404,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 5.58
+      "nuvens_pos_pct": 5.58,
+      "severidade_classes": {
+        "baixa_ha": 0.77,
+        "moderada_baixa_ha": 1.88,
+        "moderada_alta_ha": 0.22,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20250823-002",
@@ -1695,8 +1971,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:20:42Z",
-      "ultima_verificacao_gee": "2026-12-04T18:20:42Z",
+      "atualizado_em": "2026-12-04T18:47:06Z",
+      "ultima_verificacao_gee": "2026-12-04T18:47:06Z",
       "data_imagem_pos": "2025-08-26",
       "area_ha": 0.63,
       "dnbr_medio": 0.3842,
@@ -1704,7 +1980,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-08-26 (0.0% nuvens no buffer).",
       "dnbr_max": 0.4512,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 0.0,
+        "moderada_baixa_ha": 0.63,
+        "moderada_alta_ha": 0.0,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20250823-001",
@@ -1718,8 +2000,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:20:52Z",
-      "ultima_verificacao_gee": "2026-12-04T18:20:52Z",
+      "atualizado_em": "2026-12-04T18:47:14Z",
+      "ultima_verificacao_gee": "2026-12-04T18:47:14Z",
       "data_imagem_pos": "2025-08-31",
       "area_ha": 274.71,
       "dnbr_medio": 0.7,
@@ -1727,7 +2009,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-08-31 (0.0% nuvens no buffer).",
       "dnbr_max": 1.067,
       "severidade": "Alta",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 8.86,
+        "moderada_baixa_ha": 33.73,
+        "moderada_alta_ha": 44.81,
+        "alta_ha": 186.6
+      }
     },
     {
       "id_evento": "SC-20250818-001",
@@ -1741,8 +2029,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:21:03Z",
-      "ultima_verificacao_gee": "2026-12-04T18:21:03Z",
+      "atualizado_em": "2026-12-04T18:47:26Z",
+      "ultima_verificacao_gee": "2026-12-04T18:47:26Z",
       "data_imagem_pos": "2025-08-31",
       "area_ha": 12.1,
       "dnbr_medio": 0.3398,
@@ -1750,7 +2038,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-08-31 (0.0% nuvens no buffer).",
       "dnbr_max": 0.547,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 1.48,
+        "moderada_baixa_ha": 10.18,
+        "moderada_alta_ha": 0.41,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20250817-001",
@@ -1764,8 +2058,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:21:12Z",
-      "ultima_verificacao_gee": "2026-12-04T18:21:12Z",
+      "atualizado_em": "2026-12-04T18:47:39Z",
+      "ultima_verificacao_gee": "2026-12-04T18:47:39Z",
       "data_imagem_pos": "2025-08-26",
       "area_ha": 5.4,
       "dnbr_medio": 0.328,
@@ -1773,7 +2067,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-08-26 (9.6% nuvens no buffer).",
       "dnbr_max": 0.4732,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 9.6
+      "nuvens_pos_pct": 9.6,
+      "severidade_classes": {
+        "baixa_ha": 0.0,
+        "moderada_baixa_ha": 5.39,
+        "moderada_alta_ha": 0.0,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20250815-001",
@@ -1787,8 +2087,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:21:24Z",
-      "ultima_verificacao_gee": "2026-12-04T18:21:24Z",
+      "atualizado_em": "2026-12-04T18:47:50Z",
+      "ultima_verificacao_gee": "2026-12-04T18:47:50Z",
       "data_imagem_pos": "2025-08-16",
       "area_ha": 22.04,
       "dnbr_medio": 0.2573,
@@ -1796,7 +2096,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-08-16 (0.0% nuvens no buffer).",
       "dnbr_max": 0.4825,
       "severidade": "Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 14.83,
+        "moderada_baixa_ha": 7.15,
+        "moderada_alta_ha": 0.0,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20250813-001",
@@ -1833,8 +2139,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:21:35Z",
-      "ultima_verificacao_gee": "2026-12-04T18:21:35Z",
+      "atualizado_em": "2026-12-04T18:48:05Z",
+      "ultima_verificacao_gee": "2026-12-04T18:48:05Z",
       "data_imagem_pos": "2025-08-11",
       "area_ha": 17.55,
       "dnbr_medio": 0.436,
@@ -1842,7 +2148,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-08-11 (0.1% nuvens no buffer).",
       "dnbr_max": 0.783,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.06
+      "nuvens_pos_pct": 0.06,
+      "severidade_classes": {
+        "baixa_ha": 0.3,
+        "moderada_baixa_ha": 8.05,
+        "moderada_alta_ha": 8.9,
+        "alta_ha": 0.26
+      }
     },
     {
       "id_evento": "SC-20250809-001",
@@ -1856,8 +2168,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:21:44Z",
-      "ultima_verificacao_gee": "2026-12-04T18:21:44Z",
+      "atualizado_em": "2026-12-04T18:48:14Z",
+      "ultima_verificacao_gee": "2026-12-04T18:48:14Z",
       "data_imagem_pos": "2025-08-11",
       "area_ha": 5.59,
       "dnbr_medio": 0.4176,
@@ -1865,7 +2177,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-08-11 (0.0% nuvens no buffer).",
       "dnbr_max": 0.5646,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 0.04,
+        "moderada_baixa_ha": 2.84,
+        "moderada_alta_ha": 2.69,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20250803-001",
@@ -1925,8 +2243,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:22:09Z",
-      "ultima_verificacao_gee": "2026-12-04T18:22:09Z",
+      "atualizado_em": "2026-12-04T18:48:25Z",
+      "ultima_verificacao_gee": "2026-12-04T18:48:25Z",
       "data_imagem_pos": "2025-07-27",
       "area_ha": 23.42,
       "dnbr_medio": 0.2875,
@@ -1934,7 +2252,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-07-27 (0.0% nuvens no buffer).",
       "dnbr_max": 0.4984,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 9.37,
+        "moderada_baixa_ha": 13.91,
+        "moderada_alta_ha": 0.07,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20250724-001",
@@ -1948,8 +2272,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:22:17Z",
-      "ultima_verificacao_gee": "2026-12-04T18:22:17Z",
+      "atualizado_em": "2026-12-04T18:48:34Z",
+      "ultima_verificacao_gee": "2026-12-04T18:48:34Z",
       "data_imagem_pos": "2025-07-27",
       "area_ha": 9.69,
       "dnbr_medio": 0.3903,
@@ -1957,7 +2281,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-07-27 (0.0% nuvens no buffer).",
       "dnbr_max": 0.7358,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 0.89,
+        "moderada_baixa_ha": 5.79,
+        "moderada_alta_ha": 2.77,
+        "alta_ha": 0.22
+      }
     },
     {
       "id_evento": "SC-20250723-002",
@@ -1971,8 +2301,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:22:25Z",
-      "ultima_verificacao_gee": "2026-12-04T18:22:25Z",
+      "atualizado_em": "2026-12-04T18:48:43Z",
+      "ultima_verificacao_gee": "2026-12-04T18:48:43Z",
       "data_imagem_pos": "2025-07-24",
       "area_ha": 20.42,
       "dnbr_medio": 0.2682,
@@ -1980,7 +2310,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-07-24 (0.0% nuvens no buffer).",
       "dnbr_max": 0.4524,
       "severidade": "Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 10.15,
+        "moderada_baixa_ha": 10.22,
+        "moderada_alta_ha": 0.0,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20250723-001",
@@ -2017,8 +2353,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:22:43Z",
-      "ultima_verificacao_gee": "2026-12-04T18:22:43Z",
+      "atualizado_em": "2026-12-04T18:48:50Z",
+      "ultima_verificacao_gee": "2026-12-04T18:48:50Z",
       "data_imagem_pos": "2025-07-24",
       "area_ha": 0.85,
       "dnbr_medio": 0.3028,
@@ -2026,7 +2362,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-07-24 (0.0% nuvens no buffer).",
       "dnbr_max": 0.5044,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 0.15,
+        "moderada_baixa_ha": 0.7,
+        "moderada_alta_ha": 0.0,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20250719-001",
@@ -2040,8 +2382,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:22:49Z",
-      "ultima_verificacao_gee": "2026-12-04T18:22:49Z",
+      "atualizado_em": "2026-12-04T18:48:54Z",
+      "ultima_verificacao_gee": "2026-12-04T18:48:54Z",
       "data_imagem_pos": "2025-07-22",
       "area_ha": 0.78,
       "dnbr_medio": 0.3024,
@@ -2049,7 +2391,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-07-22 (0.0% nuvens no buffer).",
       "dnbr_max": 0.4788,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 0.41,
+        "moderada_baixa_ha": 0.37,
+        "moderada_alta_ha": 0.0,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20250718-001",
@@ -2063,8 +2411,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:22:59Z",
-      "ultima_verificacao_gee": "2026-12-04T18:22:59Z",
+      "atualizado_em": "2026-12-04T18:48:58Z",
+      "ultima_verificacao_gee": "2026-12-04T18:48:58Z",
       "data_imagem_pos": "2025-07-22",
       "area_ha": 1.55,
       "dnbr_medio": 0.3439,
@@ -2072,7 +2420,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-07-22 (0.0% nuvens no buffer).",
       "dnbr_max": 0.4796,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 0.48,
+        "moderada_baixa_ha": 0.96,
+        "moderada_alta_ha": 0.11,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20250710-002",
@@ -2086,8 +2440,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:23:12Z",
-      "ultima_verificacao_gee": "2026-12-04T18:23:12Z",
+      "atualizado_em": "2026-12-04T18:49:06Z",
+      "ultima_verificacao_gee": "2026-12-04T18:49:06Z",
       "data_imagem_pos": "2025-07-17",
       "area_ha": 0.59,
       "dnbr_medio": 0.2768,
@@ -2095,7 +2449,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-07-17 (0.0% nuvens no buffer).",
       "dnbr_max": 0.3081,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 0.15,
+        "moderada_baixa_ha": 0.44,
+        "moderada_alta_ha": 0.0,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20250710-001",
@@ -2132,8 +2492,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:23:34Z",
-      "ultima_verificacao_gee": "2026-12-04T18:23:34Z",
+      "atualizado_em": "2026-12-04T18:49:12Z",
+      "ultima_verificacao_gee": "2026-12-04T18:49:12Z",
       "data_imagem_pos": "2025-07-17",
       "area_ha": 9.43,
       "dnbr_medio": 0.2611,
@@ -2141,7 +2501,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-07-17 (3.2% nuvens no buffer).",
       "dnbr_max": 0.3992,
       "severidade": "Baixa",
-      "nuvens_pos_pct": 3.23
+      "nuvens_pos_pct": 3.23,
+      "severidade_classes": {
+        "baixa_ha": 5.94,
+        "moderada_baixa_ha": 3.47,
+        "moderada_alta_ha": 0.0,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20250702-001",
@@ -2155,8 +2521,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:23:51Z",
-      "ultima_verificacao_gee": "2026-12-04T18:23:51Z",
+      "atualizado_em": "2026-12-04T18:49:19Z",
+      "ultima_verificacao_gee": "2026-12-04T18:49:19Z",
       "data_imagem_pos": "2025-07-04",
       "area_ha": 12.13,
       "dnbr_medio": 0.44,
@@ -2164,7 +2530,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-07-04 (0.0% nuvens no buffer).",
       "dnbr_max": 0.7,
       "severidade": "Moderada-Alta",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 1.22,
+        "moderada_baixa_ha": 4.02,
+        "moderada_alta_ha": 6.83,
+        "alta_ha": 0.04
+      }
     },
     {
       "id_evento": "SC-20250622-001",
@@ -2178,8 +2550,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:24:00Z",
-      "ultima_verificacao_gee": "2026-12-04T18:24:00Z",
+      "atualizado_em": "2026-12-04T18:49:27Z",
+      "ultima_verificacao_gee": "2026-12-04T18:49:27Z",
       "data_imagem_pos": "2025-07-07",
       "area_ha": 84.01,
       "dnbr_medio": 0.4954,
@@ -2187,7 +2559,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-07-07 (0.0% nuvens no buffer).",
       "dnbr_max": 0.7536,
       "severidade": "Moderada-Alta",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 5.87,
+        "moderada_baixa_ha": 18.75,
+        "moderada_alta_ha": 49.28,
+        "alta_ha": 9.89
+      }
     },
     {
       "id_evento": "SC-20250601-001",
@@ -2224,8 +2602,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:24:21Z",
-      "ultima_verificacao_gee": "2026-12-04T18:24:21Z",
+      "atualizado_em": "2026-12-04T18:49:35Z",
+      "ultima_verificacao_gee": "2026-12-04T18:49:35Z",
       "data_imagem_pos": "2025-05-23",
       "area_ha": 3.22,
       "dnbr_medio": 0.3623,
@@ -2233,7 +2611,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-05-23 (0.0% nuvens no buffer).",
       "dnbr_max": 0.5008,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 0.37,
+        "moderada_baixa_ha": 2.47,
+        "moderada_alta_ha": 0.37,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20250506-001",
@@ -2270,8 +2654,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:24:31Z",
-      "ultima_verificacao_gee": "2026-12-04T18:24:31Z",
+      "atualizado_em": "2026-12-04T18:49:40Z",
+      "ultima_verificacao_gee": "2026-12-04T18:49:40Z",
       "data_imagem_pos": "2025-04-15",
       "area_ha": 5.07,
       "dnbr_medio": 0.2894,
@@ -2279,7 +2663,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-04-15 (0.0% nuvens no buffer).",
       "dnbr_max": 0.4422,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 1.55,
+        "moderada_baixa_ha": 3.51,
+        "moderada_alta_ha": 0.0,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20250329-001",
@@ -2293,8 +2683,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:24:41Z",
-      "ultima_verificacao_gee": "2026-12-04T18:24:41Z",
+      "atualizado_em": "2026-12-04T18:49:45Z",
+      "ultima_verificacao_gee": "2026-12-04T18:49:45Z",
       "data_imagem_pos": "2025-04-08",
       "area_ha": 1.55,
       "dnbr_medio": 0.4817,
@@ -2302,7 +2692,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-04-08 (0.0% nuvens no buffer).",
       "dnbr_max": 0.625,
       "severidade": "Moderada-Alta",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 0.04,
+        "moderada_baixa_ha": 0.18,
+        "moderada_alta_ha": 1.33,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20250328-001",
@@ -2316,8 +2712,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:24:51Z",
-      "ultima_verificacao_gee": "2026-12-04T18:24:51Z",
+      "atualizado_em": "2026-12-04T18:49:51Z",
+      "ultima_verificacao_gee": "2026-12-04T18:49:51Z",
       "data_imagem_pos": "2025-03-29",
       "area_ha": 4.7,
       "dnbr_medio": 0.3572,
@@ -2325,7 +2721,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-03-29 (0.2% nuvens no buffer).",
       "dnbr_max": 0.5082,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.21
+      "nuvens_pos_pct": 0.21,
+      "severidade_classes": {
+        "baixa_ha": 0.85,
+        "moderada_baixa_ha": 3.1,
+        "moderada_alta_ha": 0.74,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20250314-002",
@@ -2339,8 +2741,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:25:02Z",
-      "ultima_verificacao_gee": "2026-12-04T18:25:02Z",
+      "atualizado_em": "2026-12-04T18:49:59Z",
+      "ultima_verificacao_gee": "2026-12-04T18:49:59Z",
       "data_imagem_pos": "2025-03-29",
       "area_ha": 13.43,
       "dnbr_medio": 0.5831,
@@ -2348,7 +2750,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-03-29 (0.2% nuvens no buffer).",
       "dnbr_max": 0.8592,
       "severidade": "Moderada-Alta",
-      "nuvens_pos_pct": 0.22
+      "nuvens_pos_pct": 0.22,
+      "severidade_classes": {
+        "baixa_ha": 0.0,
+        "moderada_baixa_ha": 0.55,
+        "moderada_alta_ha": 8.71,
+        "alta_ha": 4.13
+      }
     },
     {
       "id_evento": "SC-20250314-001",
@@ -2408,8 +2816,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:25:39Z",
-      "ultima_verificacao_gee": "2026-12-04T18:25:39Z",
+      "atualizado_em": "2026-12-04T18:50:06Z",
+      "ultima_verificacao_gee": "2026-12-04T18:50:06Z",
       "data_imagem_pos": "2025-03-09",
       "area_ha": 1.15,
       "dnbr_medio": 0.4572,
@@ -2417,7 +2825,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-03-09 (3.2% nuvens no buffer).",
       "dnbr_max": 0.7239,
       "severidade": "Moderada-Alta",
-      "nuvens_pos_pct": 3.22
+      "nuvens_pos_pct": 3.22,
+      "severidade_classes": {
+        "baixa_ha": 0.04,
+        "moderada_baixa_ha": 0.52,
+        "moderada_alta_ha": 0.26,
+        "alta_ha": 0.33
+      }
     },
     {
       "id_evento": "SC-20250228-001",
@@ -2431,8 +2845,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:25:47Z",
-      "ultima_verificacao_gee": "2026-12-04T18:25:47Z",
+      "atualizado_em": "2026-12-04T18:50:10Z",
+      "ultima_verificacao_gee": "2026-12-04T18:50:10Z",
       "data_imagem_pos": "2025-03-04",
       "area_ha": 2.0,
       "dnbr_medio": 0.3368,
@@ -2440,7 +2854,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-03-04 (0.0% nuvens no buffer).",
       "dnbr_max": 0.4891,
       "severidade": "Moderada-Baixa",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 0.04,
+        "moderada_baixa_ha": 1.96,
+        "moderada_alta_ha": 0.0,
+        "alta_ha": 0.0
+      }
     },
     {
       "id_evento": "SC-20250215-001",
@@ -2454,8 +2874,8 @@
       "confianca": "oficial (INPE)",
       "status": "processado",
       "criado_em": "2026-12-04T18:09:51Z",
-      "atualizado_em": "2026-12-04T18:25:54Z",
-      "ultima_verificacao_gee": "2026-12-04T18:25:54Z",
+      "atualizado_em": "2026-12-04T18:50:14Z",
+      "ultima_verificacao_gee": "2026-12-04T18:50:14Z",
       "data_imagem_pos": "2025-02-17",
       "area_ha": 52.4,
       "dnbr_medio": 0.6101,
@@ -2463,7 +2883,13 @@
       "observacao": "Cicatriz mapeada com imagem Sentinel-2 de 2025-02-17 (0.0% nuvens no buffer).",
       "dnbr_max": 0.8256,
       "severidade": "Moderada-Alta",
-      "nuvens_pos_pct": 0.0
+      "nuvens_pos_pct": 0.0,
+      "severidade_classes": {
+        "baixa_ha": 0.0,
+        "moderada_baixa_ha": 7.72,
+        "moderada_alta_ha": 19.48,
+        "alta_ha": 25.06
+      }
     },
     {
       "id_evento": "SC-20250115-001",

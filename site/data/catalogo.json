@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-04T18:26:09Z",
+  "atualizado_em": "2026-12-04T18:50:20Z",
   "municipio": "São Carlos",
   "uf": "SP",
   "cod_ibge": 3548906,
@@ -19,6 +19,12 @@
       "dnbr_medio": 0.4905,
       "dnbr_max": 0.5805,
       "severidade": "Moderada-Alta",
+      "severidade_classes": {
+        "baixa_ha": 0.0,
+        "moderada_baixa_ha": 0.0,
+        "moderada_alta_ha": 0.85,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NOAA-21",
       "num_focos": 1,
       "nuvens_pos_pct": 0.08,
@@ -37,6 +43,12 @@
       "dnbr_medio": 0.3233,
       "dnbr_max": 0.6994,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 6.75,
+        "moderada_baixa_ha": 17.75,
+        "moderada_alta_ha": 2.73,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/AQUA_M-T",
       "num_focos": 1,
       "nuvens_pos_pct": 0.0,
@@ -55,6 +67,12 @@
       "dnbr_medio": 0.4797,
       "dnbr_max": 0.8182,
       "severidade": "Moderada-Alta",
+      "severidade_classes": {
+        "baixa_ha": 0.11,
+        "moderada_baixa_ha": 2.77,
+        "moderada_alta_ha": 3.32,
+        "alta_ha": 1.51
+      },
       "satelite_foco": "INPE/NOAA-20, INPE/NPP-375",
       "num_focos": 2,
       "nuvens_pos_pct": 0.0,
@@ -73,6 +91,12 @@
       "dnbr_medio": 0.3511,
       "dnbr_max": 0.6014,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 0.04,
+        "moderada_baixa_ha": 0.37,
+        "moderada_alta_ha": 0.18,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NOAA-20",
       "num_focos": 1,
       "nuvens_pos_pct": 0.58,
@@ -91,6 +115,12 @@
       "dnbr_medio": 0.3431,
       "dnbr_max": 0.6221,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 6.2,
+        "moderada_baixa_ha": 40.7,
+        "moderada_alta_ha": 3.95,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NPP-375",
       "num_focos": 1,
       "nuvens_pos_pct": 0.0,
@@ -109,6 +139,12 @@
       "dnbr_medio": 0.4679,
       "dnbr_max": 0.8573,
       "severidade": "Moderada-Alta",
+      "severidade_classes": {
+        "baixa_ha": 1.96,
+        "moderada_baixa_ha": 11.06,
+        "moderada_alta_ha": 15.28,
+        "alta_ha": 2.15
+      },
       "satelite_foco": "INPE/NOAA-20, INPE/NOAA-21",
       "num_focos": 6,
       "nuvens_pos_pct": 0.0,
@@ -127,6 +163,12 @@
       "dnbr_medio": 0.5115,
       "dnbr_max": 0.6155,
       "severidade": "Moderada-Alta",
+      "severidade_classes": {
+        "baixa_ha": 0.0,
+        "moderada_baixa_ha": 0.0,
+        "moderada_alta_ha": 1.14,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NPP-375",
       "num_focos": 1,
       "nuvens_pos_pct": 0.0,
@@ -145,6 +187,12 @@
       "dnbr_medio": 0.4731,
       "dnbr_max": 0.7248,
       "severidade": "Moderada-Alta",
+      "severidade_classes": {
+        "baixa_ha": 0.33,
+        "moderada_baixa_ha": 4.54,
+        "moderada_alta_ha": 10.63,
+        "alta_ha": 0.11
+      },
       "satelite_foco": "INPE/NOAA-20, INPE/NOAA-21, INPE/NPP-375",
       "num_focos": 4,
       "nuvens_pos_pct": 0.0,
@@ -163,6 +211,12 @@
       "dnbr_medio": 0.4478,
       "dnbr_max": 0.5957,
       "severidade": "Moderada-Alta",
+      "severidade_classes": {
+        "baixa_ha": 0.0,
+        "moderada_baixa_ha": 0.66,
+        "moderada_alta_ha": 1.29,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NPP-375",
       "num_focos": 2,
       "nuvens_pos_pct": 0.0,
@@ -181,6 +235,12 @@
       "dnbr_medio": 0.4994,
       "dnbr_max": 0.7745,
       "severidade": "Moderada-Alta",
+      "severidade_classes": {
+        "baixa_ha": 0.0,
+        "moderada_baixa_ha": 2.03,
+        "moderada_alta_ha": 7.67,
+        "alta_ha": 0.41
+      },
       "satelite_foco": "INPE/NOAA-21",
       "num_focos": 1,
       "nuvens_pos_pct": 0.0,
@@ -199,6 +259,12 @@
       "dnbr_medio": 0.2877,
       "dnbr_max": 0.3769,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 1.14,
+        "moderada_baixa_ha": 2.77,
+        "moderada_alta_ha": 0.0,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/GOES-19",
       "num_focos": 1,
       "nuvens_pos_pct": 0.0,
@@ -217,6 +283,12 @@
       "dnbr_medio": 0.6035,
       "dnbr_max": 1.0165,
       "severidade": "Moderada-Alta",
+      "severidade_classes": {
+        "baixa_ha": 0.37,
+        "moderada_baixa_ha": 3.58,
+        "moderada_alta_ha": 8.46,
+        "alta_ha": 8.42
+      },
       "satelite_foco": "INPE/NOAA-20",
       "num_focos": 1,
       "nuvens_pos_pct": 6.46,
@@ -235,6 +307,12 @@
       "dnbr_medio": 0.4634,
       "dnbr_max": 0.7174,
       "severidade": "Moderada-Alta",
+      "severidade_classes": {
+        "baixa_ha": 0.0,
+        "moderada_baixa_ha": 0.07,
+        "moderada_alta_ha": 0.52,
+        "alta_ha": 0.07
+      },
       "satelite_foco": "INPE/NOAA-21",
       "num_focos": 1,
       "nuvens_pos_pct": 0.0,
@@ -253,6 +331,12 @@
       "dnbr_medio": 0.4816,
       "dnbr_max": 0.79,
       "severidade": "Moderada-Alta",
+      "severidade_classes": {
+        "baixa_ha": 1.77,
+        "moderada_baixa_ha": 11.31,
+        "moderada_alta_ha": 18.59,
+        "alta_ha": 2.48
+      },
       "satelite_foco": "INPE/AQUA_M-M, INPE/NOAA-20, INPE/NOAA-21, INPE/NPP-375D",
       "num_focos": 12,
       "nuvens_pos_pct": 0.0,
@@ -271,6 +355,12 @@
       "dnbr_medio": 0.6971,
       "dnbr_max": 0.9042,
       "severidade": "Alta",
+      "severidade_classes": {
+        "baixa_ha": 0.22,
+        "moderada_baixa_ha": 3.73,
+        "moderada_alta_ha": 14.61,
+        "alta_ha": 49.31
+      },
       "satelite_foco": "INPE/NOAA-20, INPE/NOAA-21, INPE/NPP-375",
       "num_focos": 28,
       "nuvens_pos_pct": 0.0,
@@ -289,6 +379,12 @@
       "dnbr_medio": 0.4184,
       "dnbr_max": 0.8669,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 10.4,
+        "moderada_baixa_ha": 55.06,
+        "moderada_alta_ha": 37.36,
+        "alta_ha": 2.69
+      },
       "satelite_foco": "INPE/NOAA-21, INPE/NPP-375D",
       "num_focos": 17,
       "nuvens_pos_pct": 0.0,
@@ -307,6 +403,12 @@
       "dnbr_medio": 0.3323,
       "dnbr_max": 0.8371,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 37.85,
+        "moderada_baixa_ha": 63.68,
+        "moderada_alta_ha": 18.43,
+        "alta_ha": 0.15
+      },
       "satelite_foco": "INPE/AQUA_M-T, INPE/GOES-19",
       "num_focos": 8,
       "nuvens_pos_pct": 0.0,
@@ -325,6 +427,12 @@
       "dnbr_medio": 0.4171,
       "dnbr_max": 0.8757,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 11.32,
+        "moderada_baixa_ha": 55.14,
+        "moderada_alta_ha": 37.51,
+        "alta_ha": 3.06
+      },
       "satelite_foco": "INPE/AQUA_M-T, INPE/GOES-19, INPE/NOAA-21, INPE/NPP-375",
       "num_focos": 20,
       "nuvens_pos_pct": 0.0,
@@ -343,6 +451,12 @@
       "dnbr_medio": 0.3917,
       "dnbr_max": 0.7825,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 9.58,
+        "moderada_baixa_ha": 52.36,
+        "moderada_alta_ha": 25.46,
+        "alta_ha": 2.15
+      },
       "satelite_foco": "INPE/AQUA_M-T, INPE/NOAA-20",
       "num_focos": 19,
       "nuvens_pos_pct": 0.0,
@@ -361,6 +475,12 @@
       "dnbr_medio": 0.438,
       "dnbr_max": 0.7809,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 9.64,
+        "moderada_baixa_ha": 23.38,
+        "moderada_alta_ha": 26.37,
+        "alta_ha": 3.18
+      },
       "satelite_foco": "INPE/NPP-375",
       "num_focos": 5,
       "nuvens_pos_pct": 6.89,
@@ -379,6 +499,12 @@
       "dnbr_medio": 0.3625,
       "dnbr_max": 0.5129,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 1.0,
+        "moderada_baixa_ha": 6.57,
+        "moderada_alta_ha": 0.81,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NOAA-20, INPE/NOAA-21, INPE/NPP-375",
       "num_focos": 4,
       "nuvens_pos_pct": 9.14,
@@ -397,6 +523,12 @@
       "dnbr_medio": 0.4464,
       "dnbr_max": 0.7226,
       "severidade": "Moderada-Alta",
+      "severidade_classes": {
+        "baixa_ha": 1.81,
+        "moderada_baixa_ha": 12.73,
+        "moderada_alta_ha": 17.31,
+        "alta_ha": 0.18
+      },
       "satelite_foco": "INPE/NOAA-21",
       "num_focos": 5,
       "nuvens_pos_pct": 0.02,
@@ -415,6 +547,12 @@
       "dnbr_medio": 0.3201,
       "dnbr_max": 0.53,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 0.92,
+        "moderada_baixa_ha": 3.73,
+        "moderada_alta_ha": 0.33,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NOAA-21, INPE/NPP-375",
       "num_focos": 3,
       "nuvens_pos_pct": 0.0,
@@ -433,6 +571,12 @@
       "dnbr_medio": 0.4543,
       "dnbr_max": 0.7885,
       "severidade": "Moderada-Alta",
+      "severidade_classes": {
+        "baixa_ha": 5.06,
+        "moderada_baixa_ha": 37.74,
+        "moderada_alta_ha": 61.88,
+        "alta_ha": 1.07
+      },
       "satelite_foco": "INPE/NOAA-20, INPE/TERRA_M-M",
       "num_focos": 2,
       "nuvens_pos_pct": 0.0,
@@ -451,6 +595,12 @@
       "dnbr_medio": 0.4543,
       "dnbr_max": 0.7885,
       "severidade": "Moderada-Alta",
+      "severidade_classes": {
+        "baixa_ha": 5.06,
+        "moderada_baixa_ha": 37.74,
+        "moderada_alta_ha": 61.88,
+        "alta_ha": 1.07
+      },
       "satelite_foco": "INPE/AQUA_M-T, INPE/GOES-19, INPE/NOAA-20, INPE/NOAA-21, INPE/NPP-375, INPE/TERRA_M-T",
       "num_focos": 27,
       "nuvens_pos_pct": 0.0,
@@ -469,6 +619,12 @@
       "dnbr_medio": 0.2979,
       "dnbr_max": 0.4903,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 0.41,
+        "moderada_baixa_ha": 0.59,
+        "moderada_alta_ha": 0.15,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NOAA-20",
       "num_focos": 1,
       "nuvens_pos_pct": 0.0,
@@ -487,6 +643,12 @@
       "dnbr_medio": 0.247,
       "dnbr_max": 0.3536,
       "severidade": "Baixa",
+      "severidade_classes": {
+        "baixa_ha": 1.62,
+        "moderada_baixa_ha": 0.33,
+        "moderada_alta_ha": 0.0,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NOAA-20, INPE/NPP-375",
       "num_focos": 3,
       "nuvens_pos_pct": 0.0,
@@ -505,6 +667,12 @@
       "dnbr_medio": 0.3697,
       "dnbr_max": 0.6896,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 5.09,
+        "moderada_baixa_ha": 11.91,
+        "moderada_alta_ha": 5.39,
+        "alta_ha": 0.04
+      },
       "satelite_foco": "INPE/NOAA-20",
       "num_focos": 1,
       "nuvens_pos_pct": 0.0,
@@ -523,6 +691,12 @@
       "dnbr_medio": 0.3218,
       "dnbr_max": 0.6087,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 8.49,
+        "moderada_baixa_ha": 39.7,
+        "moderada_alta_ha": 1.88,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NOAA-20, INPE/NPP-375D",
       "num_focos": 4,
       "nuvens_pos_pct": 0.0,
@@ -541,6 +715,12 @@
       "dnbr_medio": 0.4548,
       "dnbr_max": 0.753,
       "severidade": "Moderada-Alta",
+      "severidade_classes": {
+        "baixa_ha": 3.76,
+        "moderada_baixa_ha": 36.17,
+        "moderada_alta_ha": 51.48,
+        "alta_ha": 0.55
+      },
       "satelite_foco": "INPE/NOAA-20, INPE/NPP-375, INPE/NPP-375D",
       "num_focos": 6,
       "nuvens_pos_pct": 0.0,
@@ -559,6 +739,12 @@
       "dnbr_medio": 0.4552,
       "dnbr_max": 0.753,
       "severidade": "Moderada-Alta",
+      "severidade_classes": {
+        "baixa_ha": 3.76,
+        "moderada_baixa_ha": 35.62,
+        "moderada_alta_ha": 51.07,
+        "alta_ha": 0.55
+      },
       "satelite_foco": "INPE/AQUA_M-T, INPE/GOES-19, INPE/NOAA-20, INPE/NPP-375",
       "num_focos": 9,
       "nuvens_pos_pct": 0.0,
@@ -577,6 +763,12 @@
       "dnbr_medio": 0.3257,
       "dnbr_max": 0.713,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 5.57,
+        "moderada_baixa_ha": 16.79,
+        "moderada_alta_ha": 2.33,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NOAA-20, INPE/NOAA-21, INPE/NPP-375",
       "num_focos": 3,
       "nuvens_pos_pct": 0.0,
@@ -595,6 +787,12 @@
       "dnbr_medio": 0.3697,
       "dnbr_max": 0.6896,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 5.09,
+        "moderada_baixa_ha": 11.91,
+        "moderada_alta_ha": 5.39,
+        "alta_ha": 0.04
+      },
       "satelite_foco": "INPE/NOAA-20, INPE/NOAA-21",
       "num_focos": 2,
       "nuvens_pos_pct": 0.0,
@@ -613,6 +811,12 @@
       "dnbr_medio": 0.3258,
       "dnbr_max": 0.5675,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 1.22,
+        "moderada_baixa_ha": 7.97,
+        "moderada_alta_ha": 0.3,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NOAA-20, INPE/NOAA-21, INPE/NPP-375",
       "num_focos": 3,
       "nuvens_pos_pct": 0.0,
@@ -631,6 +835,12 @@
       "dnbr_medio": 0.3218,
       "dnbr_max": 0.6087,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 8.49,
+        "moderada_baixa_ha": 39.7,
+        "moderada_alta_ha": 1.88,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NOAA-20, INPE/NOAA-21, INPE/NPP-375D, INPE/TERRA_M-T",
       "num_focos": 12,
       "nuvens_pos_pct": 0.0,
@@ -649,6 +859,12 @@
       "dnbr_medio": 0.339,
       "dnbr_max": 0.6183,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 6.83,
+        "moderada_baixa_ha": 41.29,
+        "moderada_alta_ha": 3.77,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NOAA-20",
       "num_focos": 1,
       "nuvens_pos_pct": 0.0,
@@ -667,6 +883,12 @@
       "dnbr_medio": 0.3386,
       "dnbr_max": 0.5475,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 0.7,
+        "moderada_baixa_ha": 3.21,
+        "moderada_alta_ha": 0.66,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NOAA-20, INPE/NPP-375",
       "num_focos": 2,
       "nuvens_pos_pct": 0.0,
@@ -685,6 +907,12 @@
       "dnbr_medio": 0.3029,
       "dnbr_max": 0.4213,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 0.26,
+        "moderada_baixa_ha": 3.02,
+        "moderada_alta_ha": 0.0,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NOAA-20",
       "num_focos": 1,
       "nuvens_pos_pct": 0.0,
@@ -703,6 +931,12 @@
       "dnbr_medio": 0.3043,
       "dnbr_max": 0.4945,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 5.53,
+        "moderada_baixa_ha": 10.41,
+        "moderada_alta_ha": 0.0,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NPP-375D",
       "num_focos": 1,
       "nuvens_pos_pct": 0.0,
@@ -721,6 +955,12 @@
       "dnbr_medio": 0.4795,
       "dnbr_max": 0.8823,
       "severidade": "Moderada-Alta",
+      "severidade_classes": {
+        "baixa_ha": 0.04,
+        "moderada_baixa_ha": 6.06,
+        "moderada_alta_ha": 12.86,
+        "alta_ha": 0.74
+      },
       "satelite_foco": "INPE/NOAA-20, INPE/NOAA-21, INPE/NPP-375",
       "num_focos": 6,
       "nuvens_pos_pct": 0.0,
@@ -739,6 +979,12 @@
       "dnbr_medio": 0.3169,
       "dnbr_max": 0.5129,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 4.65,
+        "moderada_baixa_ha": 11.4,
+        "moderada_alta_ha": 0.3,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NOAA-20, INPE/NOAA-21, INPE/NPP-375",
       "num_focos": 11,
       "nuvens_pos_pct": 0.0,
@@ -757,6 +1003,12 @@
       "dnbr_medio": 0.3591,
       "dnbr_max": 0.6165,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 0.48,
+        "moderada_baixa_ha": 3.58,
+        "moderada_alta_ha": 0.44,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NPP-375D",
       "num_focos": 1,
       "nuvens_pos_pct": 0.0,
@@ -775,6 +1027,12 @@
       "dnbr_medio": 0.4312,
       "dnbr_max": 0.8046,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 1.29,
+        "moderada_baixa_ha": 8.94,
+        "moderada_alta_ha": 10.98,
+        "alta_ha": 0.15
+      },
       "satelite_foco": "INPE/NOAA-20",
       "num_focos": 1,
       "nuvens_pos_pct": 0.0,
@@ -793,6 +1051,12 @@
       "dnbr_medio": 0.4413,
       "dnbr_max": 0.683,
       "severidade": "Moderada-Alta",
+      "severidade_classes": {
+        "baixa_ha": 0.11,
+        "moderada_baixa_ha": 5.1,
+        "moderada_alta_ha": 6.13,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/AQUA_M-T, INPE/NOAA-20, INPE/NOAA-21, INPE/NPP-375",
       "num_focos": 6,
       "nuvens_pos_pct": 0.0,
@@ -811,6 +1075,12 @@
       "dnbr_medio": 0.6833,
       "dnbr_max": 1.0644,
       "severidade": "Alta",
+      "severidade_classes": {
+        "baixa_ha": 4.91,
+        "moderada_baixa_ha": 34.51,
+        "moderada_alta_ha": 96.55,
+        "alta_ha": 214.02
+      },
       "satelite_foco": "INPE/TERRA_M-M",
       "num_focos": 1,
       "nuvens_pos_pct": 0.0,
@@ -829,6 +1099,12 @@
       "dnbr_medio": 0.3263,
       "dnbr_max": 0.5404,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 0.77,
+        "moderada_baixa_ha": 1.88,
+        "moderada_alta_ha": 0.22,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NOAA-20",
       "num_focos": 1,
       "nuvens_pos_pct": 5.58,
@@ -847,6 +1123,12 @@
       "dnbr_medio": 0.3842,
       "dnbr_max": 0.4512,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 0.0,
+        "moderada_baixa_ha": 0.63,
+        "moderada_alta_ha": 0.0,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NOAA-20",
       "num_focos": 1,
       "nuvens_pos_pct": 0.0,
@@ -865,6 +1147,12 @@
       "dnbr_medio": 0.7,
       "dnbr_max": 1.067,
       "severidade": "Alta",
+      "severidade_classes": {
+        "baixa_ha": 8.86,
+        "moderada_baixa_ha": 33.73,
+        "moderada_alta_ha": 44.81,
+        "alta_ha": 186.6
+      },
       "satelite_foco": "INPE/AQUA_M-T, INPE/GOES-19, INPE/NOAA-20, INPE/NOAA-21, INPE/NPP-375",
       "num_focos": 37,
       "nuvens_pos_pct": 0.0,
@@ -883,6 +1171,12 @@
       "dnbr_medio": 0.3398,
       "dnbr_max": 0.547,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 1.48,
+        "moderada_baixa_ha": 10.18,
+        "moderada_alta_ha": 0.41,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NOAA-20",
       "num_focos": 1,
       "nuvens_pos_pct": 0.0,
@@ -901,6 +1195,12 @@
       "dnbr_medio": 0.328,
       "dnbr_max": 0.4732,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 0.0,
+        "moderada_baixa_ha": 5.39,
+        "moderada_alta_ha": 0.0,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NOAA-20, INPE/NOAA-21",
       "num_focos": 5,
       "nuvens_pos_pct": 9.6,
@@ -919,6 +1219,12 @@
       "dnbr_medio": 0.2573,
       "dnbr_max": 0.4825,
       "severidade": "Baixa",
+      "severidade_classes": {
+        "baixa_ha": 14.83,
+        "moderada_baixa_ha": 7.15,
+        "moderada_alta_ha": 0.0,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/AQUA_M-T, INPE/NOAA-20, INPE/NPP-375",
       "num_focos": 6,
       "nuvens_pos_pct": 0.0,
@@ -937,6 +1243,12 @@
       "dnbr_medio": 0.436,
       "dnbr_max": 0.783,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 0.3,
+        "moderada_baixa_ha": 8.05,
+        "moderada_alta_ha": 8.9,
+        "alta_ha": 0.26
+      },
       "satelite_foco": "INPE/NOAA-20, INPE/TERRA_M-T",
       "num_focos": 2,
       "nuvens_pos_pct": 0.06,
@@ -955,6 +1267,12 @@
       "dnbr_medio": 0.4176,
       "dnbr_max": 0.5646,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 0.04,
+        "moderada_baixa_ha": 2.84,
+        "moderada_alta_ha": 2.69,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NOAA-20, INPE/NOAA-21, INPE/NPP-375",
       "num_focos": 8,
       "nuvens_pos_pct": 0.0,
@@ -973,6 +1291,12 @@
       "dnbr_medio": 0.2875,
       "dnbr_max": 0.4984,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 9.37,
+        "moderada_baixa_ha": 13.91,
+        "moderada_alta_ha": 0.07,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NOAA-20, INPE/NPP-375D",
       "num_focos": 2,
       "nuvens_pos_pct": 0.0,
@@ -991,6 +1315,12 @@
       "dnbr_medio": 0.3903,
       "dnbr_max": 0.7358,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 0.89,
+        "moderada_baixa_ha": 5.79,
+        "moderada_alta_ha": 2.77,
+        "alta_ha": 0.22
+      },
       "satelite_foco": "INPE/NOAA-20",
       "num_focos": 1,
       "nuvens_pos_pct": 0.0,
@@ -1009,6 +1339,12 @@
       "dnbr_medio": 0.2682,
       "dnbr_max": 0.4524,
       "severidade": "Baixa",
+      "severidade_classes": {
+        "baixa_ha": 10.15,
+        "moderada_baixa_ha": 10.22,
+        "moderada_alta_ha": 0.0,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/AQUA_M-T, INPE/NOAA-20, INPE/NOAA-21, INPE/NPP-375",
       "num_focos": 5,
       "nuvens_pos_pct": 0.0,
@@ -1027,6 +1363,12 @@
       "dnbr_medio": 0.3028,
       "dnbr_max": 0.5044,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 0.15,
+        "moderada_baixa_ha": 0.7,
+        "moderada_alta_ha": 0.0,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NOAA-20",
       "num_focos": 1,
       "nuvens_pos_pct": 0.0,
@@ -1045,6 +1387,12 @@
       "dnbr_medio": 0.3024,
       "dnbr_max": 0.4788,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 0.41,
+        "moderada_baixa_ha": 0.37,
+        "moderada_alta_ha": 0.0,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NOAA-20",
       "num_focos": 1,
       "nuvens_pos_pct": 0.0,
@@ -1063,6 +1411,12 @@
       "dnbr_medio": 0.3439,
       "dnbr_max": 0.4796,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 0.48,
+        "moderada_baixa_ha": 0.96,
+        "moderada_alta_ha": 0.11,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NOAA-20",
       "num_focos": 1,
       "nuvens_pos_pct": 0.0,
@@ -1081,6 +1435,12 @@
       "dnbr_medio": 0.2768,
       "dnbr_max": 0.3081,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 0.15,
+        "moderada_baixa_ha": 0.44,
+        "moderada_alta_ha": 0.0,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/AQUA_M-T",
       "num_focos": 3,
       "nuvens_pos_pct": 0.0,
@@ -1099,6 +1459,12 @@
       "dnbr_medio": 0.2611,
       "dnbr_max": 0.3992,
       "severidade": "Baixa",
+      "severidade_classes": {
+        "baixa_ha": 5.94,
+        "moderada_baixa_ha": 3.47,
+        "moderada_alta_ha": 0.0,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NOAA-21",
       "num_focos": 1,
       "nuvens_pos_pct": 3.23,
@@ -1117,6 +1483,12 @@
       "dnbr_medio": 0.44,
       "dnbr_max": 0.7,
       "severidade": "Moderada-Alta",
+      "severidade_classes": {
+        "baixa_ha": 1.22,
+        "moderada_baixa_ha": 4.02,
+        "moderada_alta_ha": 6.83,
+        "alta_ha": 0.04
+      },
       "satelite_foco": "INPE/NOAA-21",
       "num_focos": 1,
       "nuvens_pos_pct": 0.0,
@@ -1135,6 +1507,12 @@
       "dnbr_medio": 0.4954,
       "dnbr_max": 0.7536,
       "severidade": "Moderada-Alta",
+      "severidade_classes": {
+        "baixa_ha": 5.87,
+        "moderada_baixa_ha": 18.75,
+        "moderada_alta_ha": 49.28,
+        "alta_ha": 9.89
+      },
       "satelite_foco": "INPE/NOAA-21",
       "num_focos": 2,
       "nuvens_pos_pct": 0.0,
@@ -1153,6 +1531,12 @@
       "dnbr_medio": 0.3623,
       "dnbr_max": 0.5008,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 0.37,
+        "moderada_baixa_ha": 2.47,
+        "moderada_alta_ha": 0.37,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NOAA-20",
       "num_focos": 1,
       "nuvens_pos_pct": 0.0,
@@ -1171,6 +1555,12 @@
       "dnbr_medio": 0.2894,
       "dnbr_max": 0.4422,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 1.55,
+        "moderada_baixa_ha": 3.51,
+        "moderada_alta_ha": 0.0,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NOAA-20",
       "num_focos": 1,
       "nuvens_pos_pct": 0.0,
@@ -1189,6 +1579,12 @@
       "dnbr_medio": 0.4817,
       "dnbr_max": 0.625,
       "severidade": "Moderada-Alta",
+      "severidade_classes": {
+        "baixa_ha": 0.04,
+        "moderada_baixa_ha": 0.18,
+        "moderada_alta_ha": 1.33,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NOAA-21",
       "num_focos": 2,
       "nuvens_pos_pct": 0.0,
@@ -1207,6 +1603,12 @@
       "dnbr_medio": 0.3572,
       "dnbr_max": 0.5082,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 0.85,
+        "moderada_baixa_ha": 3.1,
+        "moderada_alta_ha": 0.74,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NOAA-21",
       "num_focos": 1,
       "nuvens_pos_pct": 0.21,
@@ -1225,6 +1627,12 @@
       "dnbr_medio": 0.5831,
       "dnbr_max": 0.8592,
       "severidade": "Moderada-Alta",
+      "severidade_classes": {
+        "baixa_ha": 0.0,
+        "moderada_baixa_ha": 0.55,
+        "moderada_alta_ha": 8.71,
+        "alta_ha": 4.13
+      },
       "satelite_foco": "INPE/NOAA-21",
       "num_focos": 1,
       "nuvens_pos_pct": 0.22,
@@ -1243,6 +1651,12 @@
       "dnbr_medio": 0.4572,
       "dnbr_max": 0.7239,
       "severidade": "Moderada-Alta",
+      "severidade_classes": {
+        "baixa_ha": 0.04,
+        "moderada_baixa_ha": 0.52,
+        "moderada_alta_ha": 0.26,
+        "alta_ha": 0.33
+      },
       "satelite_foco": "INPE/NOAA-21",
       "num_focos": 1,
       "nuvens_pos_pct": 3.22,
@@ -1261,6 +1675,12 @@
       "dnbr_medio": 0.3368,
       "dnbr_max": 0.4891,
       "severidade": "Moderada-Baixa",
+      "severidade_classes": {
+        "baixa_ha": 0.04,
+        "moderada_baixa_ha": 1.96,
+        "moderada_alta_ha": 0.0,
+        "alta_ha": 0.0
+      },
       "satelite_foco": "INPE/NOAA-20",
       "num_focos": 1,
       "nuvens_pos_pct": 0.0,
@@ -1279,6 +1699,12 @@
       "dnbr_medio": 0.6101,
       "dnbr_max": 0.8256,
       "severidade": "Moderada-Alta",
+      "severidade_classes": {
+        "baixa_ha": 0.0,
+        "moderada_baixa_ha": 7.72,
+        "moderada_alta_ha": 19.48,
+        "alta_ha": 25.06
+      },
       "satelite_foco": "INPE/NOAA-20",
       "num_focos": 1,
       "nuvens_pos_pct": 0.0,
