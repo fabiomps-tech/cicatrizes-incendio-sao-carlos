@@ -18,6 +18,11 @@ on:
         required: false
         default: "0"
         type: string
+      reprocess_processed:
+        description: "Reprocessar eventos já mapeados (ex: para gerar classes de intensidade)?"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -47,6 +52,7 @@ jobs:
           pip install -r requirements.txt
 
       - name: Carregar focos históricos (INPE BDQueimadas)
+        if: ${{ !inputs.reprocess_processed }}
         run: |
           YEARS="${{ github.event.inputs.years || '2025 2026' }}"
           python scripts/backfill_history.py --years $YEARS
@@ -58,7 +64,11 @@ jobs:
         run: |
           THRESHOLD="${{ github.event.inputs.dnbr_threshold || '0.20' }}"
           MAX_EVENTS="${{ github.event.inputs.max_events || '0' }}"
-          python scripts/process_scars.py --dnbr-threshold "$THRESHOLD" --max-events "$MAX_EVENTS"
+          REPROCESS_FLAG=""
+          if [ "${{ inputs.reprocess_processed }}" = "true" ]; then
+            REPROCESS_FLAG="--reprocess-processed"
+          fi
+          python scripts/process_scars.py --dnbr-threshold "$THRESHOLD" --max-events "$MAX_EVENTS" $REPROCESS_FLAG
 
       - name: Commit e push dos resultados em data/ e site/data/
         run: |

@@ -37,11 +37,21 @@ except ImportError:
 
 try:
     from shapely.geometry import mapping, shape
+    from shapely.ops import unary_union
     from shapely.validation import make_valid
 except ImportError:
     mapping = None  # type: ignore[assignment]
     shape = None  # type: ignore[assignment]
+    unary_union = None  # type: ignore[assignment]
     make_valid = None  # type: ignore[assignment]
+
+
+SEVERITY_CLASSES: dict[int, dict[str, str]] = {
+    1: {"label": "Baixa", "key": "baixa_ha", "faixa_dnbr": "0.20 a 0.27"},
+    2: {"label": "Moderada-Baixa", "key": "moderada_baixa_ha", "faixa_dnbr": "0.27 a 0.44"},
+    3: {"label": "Moderada-Alta", "key": "moderada_alta_ha", "faixa_dnbr": "0.44 a 0.66"},
+    4: {"label": "Alta", "key": "alta_ha", "faixa_dnbr": ">= 0.66"},
+}
 
 
 # Caminhos principais relativos à raiz do repositório
@@ -301,6 +311,51 @@ def clean_geometry_with_shapely(geojson_geom: dict[str, Any]) -> dict[str, Any]:
     return mapping(geom)
 
 
+def dissolve_severity_features(raw_fc: dict[str, Any]) -> dict[int, dict[str, Any]]:
+    """
+    Agrupa e dissolve os polígonos vetorizados por `classe_severidade` (1 a 4).
+
+    Retorna um dicionário `{classe: geojson_geometry}` com uma geometria limpa
+    (`Polygon` ou `MultiPolygon`) por classe presente na cicatriz.
+    """
+    grouped: dict[int, list[Any]] = {}
+    for feat in raw_fc.get("features") or []:
+        props = feat.get("properties") or {}
+        raw_cls = props.get("classe_severidade")
+        geom_raw = feat.get("geometry")
+        if raw_cls is None or not geom_raw:
+            continue
+        try:
+            cls_id = int(raw_cls)
+        except (TypeError, ValueError):
+            continue
+        if cls_id not in SEVERITY_CLASSES:
+            continue
+
+        if shape is not None:
+            g = shape(geom_raw)
+            if not g.is_valid and make_valid is not None:
+                g = make_valid(g)
+            if not g.is_empty:
+                grouped.setdefault(cls_id, []).append(g)
+        else:
+            grouped.setdefault(cls_id, []).append(geom_raw)
+
+    dissolved: dict[int, dict[str, Any]] = {}
+    for cls_id, geoms in sorted(grouped.items()):
+        if not geoms:
+            continue
+        if unary_union is not None and mapping is not None:
+            merged = unary_union(geoms)
+            if not merged.is_valid and make_valid is not None:
+                merged = make_valid(merged)
+            if not merged.is_empty:
+                dissolved[cls_id] = mapping(merged)
+        else:
+            dissolved[cls_id] = geoms[0]
+    return dissolved
+
+
 def process_single_event(
     *,
     id_evento: str,
@@ -533,50 +588,143 @@ def process_single_event(
 
     geom_dict = clean_geometry_with_shapely(dissolved_geom.getInfo())
 
+    # 7. Mapear intensidade interna (4 classes USGS de dNBR) dentro da cicatriz validada
+    severity_raw = (
+        ee.Image(1)
+        .where(dnbr.gte(0.27), 2)
+        .where(dnbr.gte(0.44), 3)
+        .where(dnbr.gte(0.66), 4)
+        .updateMask(scar_clean)
+    )
+    severity_img = (
+        severity_raw.focal_mode(radius=1, kernelType="square", units="pixels")
+        .updateMask(scar_clean)
+        .clip(dissolved_geom)
+        .toInt()
+        .rename("classe_severidade")
+    )
+
+    area_by_class_info = (
+        ee.Image.pixelArea()
+        .divide(10000.0)
+        .addBands(severity_img)
+        .reduceRegion(
+            reducer=ee.Reducer.sum().group(groupField=1, groupName="classe_severidade"),
+            geometry=dissolved_geom,
+            scale=20,
+            maxPixels=1e8,
+            bestEffort=True,
+        )
+        .getInfo()
+        or {}
+    )
+    area_by_cls: dict[int, float] = {}
+    for grp in area_by_class_info.get("groups") or []:
+        try:
+            c_id = int(grp["classe_severidade"])
+            area_by_cls[c_id] = round(float(grp.get("sum") or 0.0), 2)
+        except (KeyError, TypeError, ValueError):
+            continue
+
+    sev_vectors = severity_img.reduceToVectors(
+        geometry=dissolved_geom,
+        crs="EPSG:4326",
+        scale=20,
+        geometryType="polygon",
+        eightConnected=True,
+        labelProperty="classe_severidade",
+        maxPixels=1e8,
+    )
+    dissolved_by_cls = dissolve_severity_features(sev_vectors.getInfo() or {})
+
+    severidade_classes: dict[str, float] = {
+        meta["key"]: round(area_by_cls.get(cls_id, 0.0), 2)
+        for cls_id, meta in SEVERITY_CLASSES.items()
+    }
+
     target_geojson = output_path or (SCARS_DIR / f"{id_evento}.geojson")
     try:
         rel_geojson_path = target_geojson.relative_to(ROOT_DIR / "site").as_posix()
     except ValueError:
         rel_geojson_path = str(target_geojson)
 
-    feature_collection = {
-        "type": "FeatureCollection",
-        "name": id_evento,
-        "features": [
+    base_props = {
+        "id_evento": id_evento,
+        "data_foco": data_foco_str,
+        "data_imagem_pos": post_date_str,
+        "area_ha": area_ha,
+        "dnbr_medio": dnbr_medio,
+        "dnbr_max": dnbr_max,
+        "ndvi_pre_medio": ndvi_pre_medio,
+        "nbr_pos_medio": nbr_pos_medio,
+        "nir_pos_medio": nir_pos_medio,
+        "severidade": severidade,
+        "num_poligonos": num_poligonos,
+        "nuvens_pos_pct": cloud_pct,
+        "limiar_dnbr": dnbr_threshold,
+        "satelite_foco": satelite_foco,
+        "municipio": municipio,
+        "uf": uf,
+        "cod_ibge": cod_ibge,
+    }
+
+    features: list[dict[str, Any]] = []
+    for cls_id in sorted(dissolved_by_cls.keys()):
+        cls_meta = SEVERITY_CLASSES[cls_id]
+        cls_area = area_by_cls.get(cls_id, 0.0)
+        if cls_area <= 0.0 and len(dissolved_by_cls) == 1:
+            cls_area = area_ha
+        pct_area = round((cls_area / area_ha) * 100.0, 1) if area_ha > 0 else 0.0
+        features.append(
             {
                 "type": "Feature",
                 "properties": {
-                    "id_evento": id_evento,
-                    "data_foco": data_foco_str,
-                    "data_imagem_pos": post_date_str,
-                    "area_ha": area_ha,
-                    "dnbr_medio": dnbr_medio,
-                    "dnbr_max": dnbr_max,
-                    "ndvi_pre_medio": ndvi_pre_medio,
-                    "nbr_pos_medio": nbr_pos_medio,
-                    "nir_pos_medio": nir_pos_medio,
-                    "severidade": severidade,
-                    "num_poligonos": num_poligonos,
-                    "nuvens_pos_pct": cloud_pct,
-                    "limiar_dnbr": dnbr_threshold,
-                    "satelite_foco": satelite_foco,
-                    "municipio": municipio,
-                    "uf": uf,
-                    "cod_ibge": cod_ibge,
+                    **base_props,
+                    "classe_severidade": cls_id,
+                    "severidade_classe": cls_meta["label"],
+                    "faixa_dnbr": cls_meta["faixa_dnbr"],
+                    "area_classe_ha": round(cls_area, 2),
+                    "pct_area_cicatriz": pct_area,
+                },
+                "geometry": dissolved_by_cls[cls_id],
+            }
+        )
+
+    if not features:
+        fallback_cls = 4 if dnbr_medio >= 0.66 else (3 if dnbr_medio >= 0.44 else (2 if dnbr_medio >= 0.27 else 1))
+        cls_meta = SEVERITY_CLASSES[fallback_cls]
+        severidade_classes = {meta["key"]: 0.0 for meta in SEVERITY_CLASSES.values()}
+        severidade_classes[cls_meta["key"]] = area_ha
+        features.append(
+            {
+                "type": "Feature",
+                "properties": {
+                    **base_props,
+                    "classe_severidade": fallback_cls,
+                    "severidade_classe": cls_meta["label"],
+                    "faixa_dnbr": cls_meta["faixa_dnbr"],
+                    "area_classe_ha": area_ha,
+                    "pct_area_cicatriz": 100.0,
                 },
                 "geometry": geom_dict,
             }
-        ],
+        )
+
+    feature_collection = {
+        "type": "FeatureCollection",
+        "name": id_evento,
+        "features": features,
     }
     save_json(target_geojson, feature_collection)
 
     logger.info(
-        "Cicatriz vetorizada %s -> arquivo=%s | area=%.2f ha | dNBR_medio=%.4f (%s) | img=%s",
+        "Cicatriz vetorizada %s -> arquivo=%s | area=%.2f ha | dNBR_medio=%.4f (%s) | classes=%s | img=%s",
         id_evento,
         target_geojson,
         area_ha,
         dnbr_medio,
         severidade,
+        len(features),
         post_date_str,
     )
 
@@ -587,6 +735,7 @@ def process_single_event(
         "dnbr_medio": dnbr_medio,
         "dnbr_max": dnbr_max,
         "severidade": severidade,
+        "severidade_classes": severidade_classes,
         "nuvens_pos_pct": cloud_pct,
         "num_poligonos": num_poligonos,
         "geojson_path": rel_geojson_path,
@@ -628,6 +777,7 @@ def build_catalog(
                 "dnbr_max": ev.get("dnbr_max"),
                 "severidade": ev.get("severidade")
                 or classificar_severidade(float(ev.get("dnbr_medio") or 0.0)),
+                "severidade_classes": ev.get("severidade_classes"),
                 "satelite_foco": ev.get("satelite_foco", ""),
                 "num_focos": ev.get("num_focos", 1),
                 "nuvens_pos_pct": ev.get("nuvens_pos_pct"),
@@ -799,6 +949,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=0,
         help="Limite máximo de eventos pendentes por execução (0 = todos).",
     )
+    parser.add_argument(
+        "--reprocess-processed",
+        action="store_true",
+        help="Reprocessa eventos já marcados como 'processado' (ex: para atualizar classes de severidade).",
+    )
     return parser.parse_args(argv)
 
 
@@ -867,6 +1022,7 @@ def run_manual_mode(args: argparse.Namespace, bbox_meta: dict[str, Any]) -> int:
             "dnbr_medio": result["dnbr_medio"],
             "dnbr_max": result["dnbr_max"],
             "severidade": result["severidade"],
+            "severidade_classes": result.get("severidade_classes"),
             "satelite_foco": "Teste Manual CLI",
             "num_focos": 1,
             "nuvens_pos_pct": result["nuvens_pos_pct"],
@@ -901,16 +1057,17 @@ def run_queue_mode(args: argparse.Namespace, bbox_meta: dict[str, Any]) -> int:
     )
     existing_catalog = load_json(CATALOG_PATH, default={})
 
+    target_status = "processado" if args.reprocess_processed else "pendente"
     eventos = queue_data.get("eventos", [])
     pending_events = [
         ev
         for ev in eventos
-        if ev.get("status") == "pendente"
+        if ev.get("status") == target_status
         and (args.event_id is None or ev.get("id_evento") == args.event_id)
     ]
 
     if not pending_events:
-        logger.info("Nenhum evento pendente para processar na fila.")
+        logger.info("Nenhum evento '%s' para processar na fila.", target_status)
         catalog = build_catalog(queue_data, bbox_meta, existing_catalog=existing_catalog)
         save_json(CATALOG_PATH, catalog)
         return 0
@@ -919,7 +1076,11 @@ def run_queue_mode(args: argparse.Namespace, bbox_meta: dict[str, Any]) -> int:
         pending_events = pending_events[: args.max_events]
 
     init_gee()
-    logger.info("Iniciando processamento de %d evento(s) pendente(s)...", len(pending_events))
+    logger.info(
+        "Iniciando processamento de %d evento(s) com status '%s'...",
+        len(pending_events),
+        target_status,
+    )
 
     contadores = {
         "processado": 0,
@@ -962,6 +1123,7 @@ def run_queue_mode(args: argparse.Namespace, bbox_meta: dict[str, Any]) -> int:
             ev["dnbr_medio"] = result["dnbr_medio"]
             ev["dnbr_max"] = result.get("dnbr_max")
             ev["severidade"] = result.get("severidade")
+            ev["severidade_classes"] = result.get("severidade_classes")
             ev["nuvens_pos_pct"] = result.get("nuvens_pos_pct")
             ev["geojson_path"] = result["geojson_path"]
             ev["observacao"] = result["observacao"]

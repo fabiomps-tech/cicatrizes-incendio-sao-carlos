@@ -107,13 +107,26 @@ const legendControl = L.control({ position: "bottomleft" });
 legendControl.onAdd = () => {
   const div = L.DomUtil.create("div", "map-legend");
   div.innerHTML = `
+    <div class="legend-title">Severidade (dNBR)</div>
     <div class="legend-row">
-      <span class="legend-swatch-scar"></span>
-      <span>Cicatriz vetorizada (dNBR &gt; 0,20)</span>
+      <span class="legend-swatch-sev-4"></span>
+      <span>Alta (&ge; 0,66)</span>
     </div>
     <div class="legend-row">
+      <span class="legend-swatch-sev-3"></span>
+      <span>Moderada-Alta (0,44–0,66)</span>
+    </div>
+    <div class="legend-row">
+      <span class="legend-swatch-sev-2"></span>
+      <span>Moderada-Baixa (0,27–0,44)</span>
+    </div>
+    <div class="legend-row">
+      <span class="legend-swatch-sev-1"></span>
+      <span>Baixa (0,20–0,27)</span>
+    </div>
+    <div class="legend-row" style="margin-top: 3px;">
       <span class="legend-swatch-pending"></span>
-      <span>Foco pendente de imagem limpa</span>
+      <span>Foco pendente de satélite</span>
     </div>
   `;
   return div;
@@ -159,11 +172,34 @@ function formatNumberBr(value, decimals = 2) {
   });
 }
 
-function scarColorBySeverity(dnbrMedio) {
+const SEVERITY_STYLES = {
+  1: { label: "Baixa", color: "#ca8a04", fillColor: "#facc15" },
+  2: { label: "Moderada-Baixa", color: "#ea580c", fillColor: "#f97316" },
+  3: { label: "Moderada-Alta", color: "#dc2626", fillColor: "#ef4444" },
+  4: { label: "Alta", color: "#7f1d1d", fillColor: "#991b1b" },
+};
+
+function scarColorBySeverity(dnbrMedio, classeSeveridade = null) {
+  if (classeSeveridade && SEVERITY_STYLES[classeSeveridade]) {
+    return SEVERITY_STYLES[classeSeveridade];
+  }
   const val = Number(dnbrMedio || 0);
-  if (val >= 0.66) return { color: "#dc2626", fillColor: "#ef4444" };
-  if (val >= 0.44) return { color: "#ea580c", fillColor: "#f97316" };
-  return { color: "#f97316", fillColor: "#fb923c" };
+  if (val >= 0.66) return SEVERITY_STYLES[4];
+  if (val >= 0.44) return SEVERITY_STYLES[3];
+  if (val >= 0.27) return SEVERITY_STYLES[2];
+  return SEVERITY_STYLES[1];
+}
+
+function getFeatureStyle(feature, scar, isSelected = false) {
+  const props = (feature && feature.properties) || {};
+  const palette = scarColorBySeverity(scar.dnbr_medio, props.classe_severidade);
+  return {
+    color: isSelected ? "#f8fafc" : palette.color,
+    fillColor: palette.fillColor,
+    weight: isSelected ? 2.5 : 1.5,
+    opacity: 0.95,
+    fillOpacity: isSelected ? 0.72 : 0.56,
+  };
 }
 
 function createDemoCatalog() {
@@ -542,35 +578,39 @@ function renderMapLayers() {
     const geojson = state.geoJsonCache.get(scar.id_evento);
     if (!geojson) continue;
 
-    const palette = scarColorBySeverity(scar.dnbr_medio);
     const layer = L.geoJSON(geojson, {
-      style: {
-        color: palette.color,
-        fillColor: palette.fillColor,
-        weight: 2,
-        opacity: 0.95,
-        fillOpacity: 0.45,
+      style: (feature) => getFeatureStyle(feature, scar, false),
+      onEachFeature: (feature, subLayer) => {
+        const props = feature.properties || {};
+        const zonaHtml = props.severidade_classe
+          ? `<br/>Intensidade desta zona: <strong>${escapeHtml(props.severidade_classe)}</strong> (${escapeHtml(
+              formatNumberBr(props.area_classe_ha, 2)
+            )} ha · ${escapeHtml(formatNumberBr(props.pct_area_cicatriz, 1))}%)`
+          : "";
+        subLayer.bindPopup(`
+          <strong>${escapeHtml(scar.id_evento)}</strong><br/>
+          Foco: ${escapeHtml(formatDateBr(scar.data_foco))}<br/>
+          Área total: <strong>${escapeHtml(formatNumberBr(scar.area_ha, 2))} ha</strong><br/>
+          dNBR médio: ${escapeHtml(formatNumberBr(scar.dnbr_medio, 3))} (${escapeHtml(scar.severidade || "—")})${zonaHtml}
+        `);
       },
     });
 
     layer.on("click", () => selectEvent(scar.id_evento, false));
     layer.on("mouseover", () => {
       if (state.selectedId !== scar.id_evento) {
-        layer.setStyle({ weight: 3, fillOpacity: 0.62 });
+        layer.eachLayer((sub) => {
+          sub.setStyle({ weight: 2.5, fillOpacity: 0.72 });
+        });
       }
     });
     layer.on("mouseout", () => {
       if (state.selectedId !== scar.id_evento) {
-        layer.setStyle({ weight: 2, fillOpacity: 0.45 });
+        layer.eachLayer((sub) => {
+          sub.setStyle(getFeatureStyle(sub.feature, scar, false));
+        });
       }
     });
-
-    layer.bindPopup(`
-      <strong>${escapeHtml(scar.id_evento)}</strong><br/>
-      Foco: ${escapeHtml(formatDateBr(scar.data_foco))}<br/>
-      Área queimada: <strong>${escapeHtml(formatNumberBr(scar.area_ha, 2))} ha</strong><br/>
-      dNBR médio: ${escapeHtml(formatNumberBr(scar.dnbr_medio, 3))} (${escapeHtml(scar.severidade || "—")})
-    `);
 
     layer.addTo(scarsLayerGroup);
     state.scarLayers.set(scar.id_evento, layer);
@@ -711,11 +751,12 @@ function selectEvent(eventId, shouldZoom = true) {
   state.selectedId = eventId;
 
   for (const [id, layer] of state.scarLayers.entries()) {
-    layer.setStyle(
-      id === eventId
-        ? { weight: 3.5, fillOpacity: 0.72, color: "#fef08a" }
-        : { weight: 2, fillOpacity: 0.45, color: scarColorBySeverity(0.3).color }
-    );
+    const itemScar = state.cicatrizes.find((c) => c.id_evento === id);
+    if (!itemScar) continue;
+    const isSelected = id === eventId;
+    layer.eachLayer((sub) => {
+      sub.setStyle(getFeatureStyle(sub.feature, itemScar, isSelected));
+    });
   }
 
   const scar = state.cicatrizes.find((c) => c.id_evento === eventId);
@@ -785,6 +826,60 @@ function showDetails(item, tipo) {
     `
     )
     .join("");
+
+  const existingBreakdown = els.detailPanel.querySelector(".severity-breakdown");
+  if (existingBreakdown) {
+    existingBreakdown.remove();
+  }
+
+  if (isScar && item.severidade_classes) {
+    const cls = item.severidade_classes;
+    const totalHa = Math.max(
+      Number(item.area_ha || 0),
+      Number(cls.alta_ha || 0) +
+        Number(cls.moderada_alta_ha || 0) +
+        Number(cls.moderada_baixa_ha || 0) +
+        Number(cls.baixa_ha || 0)
+    );
+    if (totalHa > 0) {
+      const items = [
+        { clsId: 4, label: "Alta", ha: Number(cls.alta_ha || 0) },
+        { clsId: 3, label: "Mod.-Alta", ha: Number(cls.moderada_alta_ha || 0) },
+        { clsId: 2, label: "Mod.-Baixa", ha: Number(cls.moderada_baixa_ha || 0) },
+        { clsId: 1, label: "Baixa", ha: Number(cls.baixa_ha || 0) },
+      ];
+      const barSegs = items
+        .filter((x) => x.ha > 0)
+        .map(
+          (x) =>
+            `<span class="sev-seg-${x.clsId}" style="width:${((x.ha / totalHa) * 100).toFixed(
+              1
+            )}%" title="${escapeHtml(x.label)}: ${formatNumberBr(x.ha, 2)} ha"></span>`
+        )
+        .join("");
+
+      const legendItems = items
+        .map((x) => {
+          const pct = ((x.ha / totalHa) * 100).toFixed(0);
+          return `
+            <span class="sev-breakdown-item">
+              <i class="legend-swatch-sev-${x.clsId}"></i>
+              <span>${escapeHtml(x.label)}: <strong>${formatNumberBr(x.ha, 1)} ha</strong> (${pct}%)</span>
+            </span>
+          `;
+        })
+        .join("");
+
+      const box = document.createElement("div");
+      box.className = "severity-breakdown";
+      box.innerHTML = `
+        <div class="severity-breakdown-title">Intensidade interna da queimada</div>
+        <div class="severity-bar">${barSegs}</div>
+        <div class="severity-breakdown-list">${legendItems}</div>
+      `;
+      els.detailPanel.insertBefore(box, els.detailActions);
+    }
+  }
 
   els.detailActions.innerHTML = "";
 
@@ -865,6 +960,10 @@ function downloadCatalogCsv() {
     "area_ha",
     "dnbr_medio",
     "severidade",
+    "area_baixa_ha",
+    "area_mod_baixa_ha",
+    "area_mod_alta_ha",
+    "area_alta_ha",
     "satelite_foco",
     "lat",
     "lon",
@@ -875,26 +974,37 @@ function downloadCatalogCsv() {
   ];
 
   const rows = [
-    ...state.cicatrizes.map((c) => [
-      c.id_evento,
-      "processado",
-      c.data_foco,
-      c.data_imagem_pos || "",
-      c.area_ha ?? "",
-      c.dnbr_medio ?? "",
-      c.severidade || "",
-      c.satelite_foco || "",
-      c.lat ?? "",
-      c.lon ?? "",
-      "São Carlos",
-      "SP",
-      3548906,
-      c.geojson_path || "",
-    ]),
+    ...state.cicatrizes.map((c) => {
+      const sc = c.severidade_classes || {};
+      return [
+        c.id_evento,
+        "processado",
+        c.data_foco,
+        c.data_imagem_pos || "",
+        c.area_ha ?? "",
+        c.dnbr_medio ?? "",
+        c.severidade || "",
+        sc.baixa_ha ?? "",
+        sc.moderada_baixa_ha ?? "",
+        sc.moderada_alta_ha ?? "",
+        sc.alta_ha ?? "",
+        c.satelite_foco || "",
+        c.lat ?? "",
+        c.lon ?? "",
+        "São Carlos",
+        "SP",
+        3548906,
+        c.geojson_path || "",
+      ];
+    }),
     ...state.pendentes.map((p) => [
       p.id_evento,
       "pendente",
       p.data_foco,
+      "",
+      "",
+      "",
+      "",
       "",
       "",
       "",
