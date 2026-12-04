@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cicatrizes de Incêndio — São Carlos (SP)</title>
+    <meta
+      name="description"
+      content="Monitoramento automático de focos de calor (NASA FIRMS) e mapeamento de cicatrizes de queimada (Sentinel-2 / dNBR) em São Carlos - SP."
+    />
+
+    <!-- Leaflet 1.9.4 via CDN -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Cabeçalho principal -->
+      <header class="topbar">
+        <div class="topbar-brand">
+          <div class="brand-icon" aria-hidden="true">🔥</div>
+          <div>
+            <div class="brand-title-row">
+              <h1>Cicatrizes de Incêndio — São Carlos (SP)</h1>
+              <span class="badge-ibge" title="Código Municipal IBGE">IBGE 3548906</span>
+              <span id="demo-badge" class="badge-demo hidden">Exemplo Demonstrativo</span>
+            </div>
+            <p class="brand-subtitle">
+              Detecção automática NASA FIRMS (VIIRS/MODIS) + Vetorização Sentinel-2 (dNBR &gt; 0,20)
+            </p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <span id="last-updated" class="last-updated">Atualizado em: —</span>
+          <button
+            id="btn-download-csv"
+            class="btn btn-secondary"
+            type="button"
+            title="Exportar todas as cicatrizes em CSV (compatível com QGIS e Excel)"
+          >
+            Baixar Catálogo (CSV)
+          </button>
+        </div>
+      </header>
+
+      <!-- KPIs -->
+      <section class="kpi-strip" aria-label="Indicadores principais">
+        <article class="kpi-card">
+          <span class="kpi-label">Cicatrizes Mapeadas</span>
+          <strong id="kpi-total-cicatrizes" class="kpi-value">0</strong>
+          <span class="kpi-hint">Vetorizadas em GeoJSON (EPSG:4326)</span>
+        </article>
+
+        <article class="kpi-card kpi-card-fire">
+          <span class="kpi-label">Área Total Queimada</span>
+          <strong id="kpi-area-total" class="kpi-value">0,00 ha</strong>
+          <span class="kpi-hint">Soma das áreas ≥ 0,5 ha no município</span>
+        </article>
+
+        <article class="kpi-card kpi-card-pending">
+          <span class="kpi-label">Aguardando Imagem Limpa</span>
+          <strong id="kpi-pendentes" class="kpi-value">0</strong>
+          <span class="kpi-hint">Focos pendentes de passagem Sentinel-2 (&lt; 20% nuvens)</span>
+        </article>
+      </section>
+
+      <!-- Área principal: Painel lateral + Mapa -->
+      <main class="workspace">
+        <aside class="sidebar" aria-label="Filtros e lista de eventos">
+          <div class="filters-box">
+            <div class="search-row">
+              <label for="search-input" class="sr-only">Buscar evento</label>
+              <input
+                id="search-input"
+                type="search"
+                placeholder="Buscar por ID, satélite ou severidade..."
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="date-row">
+              <div class="date-field">
+                <label for="date-start">De</label>
+                <input id="date-start" type="date" />
+              </div>
+              <div class="date-field">
+                <label for="date-end">Até</label>
+                <input id="date-end" type="date" />
+              </div>
+              <button id="btn-clear-filters" class="btn btn-ghost" type="button" title="Limpar filtros">
+                Limpar
+              </button>
+            </div>
+
+            <div class="tabs-row" role="tablist" aria-label="Filtrar por status">
+              <button class="tab-btn active" type="button" data-filter="todos">Todos</button>
+              <button class="tab-btn" type="button" data-filter="cicatriz">Cicatrizes</button>
+              <button class="tab-btn" type="button" data-filter="pendente">Pendentes</button>
+            </div>
+          </div>
+
+          <!-- Lista clicável de eventos -->
+          <div id="event-list" class="event-list" aria-live="polite"></div>
+
+          <!-- Estado vazio amigável -->
+          <div id="empty-state" class="empty-state hidden">
+            <div class="empty-icon" aria-hidden="true">🛰️</div>
+            <h2>Nenhuma cicatriz ou foco registrado ainda</h2>
+            <p>
+              Assim que o pipeline detectar focos de calor em São Carlos e houver uma imagem
+              Sentinel-2 limpa, as cicatrizes aparecerão automaticamente aqui e no mapa.
+            </p>
+            <div class="empty-actions">
+              <button id="btn-load-demo" class="btn btn-primary" type="button">
+                Carregar Exemplo Demonstrativo
+              </button>
+            </div>
+          </div>
+
+          <!-- Painel de detalhes do evento selecionado -->
+          <section id="detail-panel" class="detail-panel hidden" aria-label="Detalhes do evento selecionado">
+            <div class="detail-header">
+              <div>
+                <span id="detail-status-badge" class="status-pill">—</span>
+                <h2 id="detail-title">—</h2>
+              </div>
+              <button id="btn-close-detail" class="btn-icon" type="button" aria-label="Fechar detalhes">
+                ✕
+              </button>
+            </div>
+
+            <dl id="detail-grid" class="detail-grid"></dl>
+
+            <div id="detail-actions" class="detail-actions"></div>
+          </section>
+        </aside>
+
+        <!-- Mapa Leaflet -->
+        <section class="map-wrapper" aria-label="Mapa interativo de São Carlos">
+          <div id="map"></div>
+          <div id="demo-banner" class="demo-banner hidden">
+            <span>Modo demonstrativo ativo (dados ilustrativos em memória).</span>
+            <button id="btn-exit-demo" class="btn btn-ghost btn-sm" type="button">
+              Sair do exemplo
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script src="app.js"></script>
+  </body>
+</html>

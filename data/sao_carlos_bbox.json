@@ -1,0 +1,16 @@
+{
+  "municipio": "São Carlos",
+  "uf": "SP",
+  "cod_ibge": 3548906,
+  "centroide": {
+    "lat": -22.0174,
+    "lon": -47.8908
+  },
+  "bbox": {
+    "west": -48.10,
+    "south": -22.25,
+    "east": -47.65,
+    "north": -21.73
+  },
+  "bbox_array": [-48.10, -22.25, -47.65, -21.73]
+}

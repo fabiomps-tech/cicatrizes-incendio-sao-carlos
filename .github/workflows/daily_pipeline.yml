@@ -1,0 +1,72 @@
+name: Pipeline Diário de Queimadas
+
+on:
+  schedule:
+    # Executa todos os dias às 10:00 UTC (07:00 BRT)
+    - cron: "0 10 * * *"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Dias retroativos para consulta no NASA FIRMS (1 a 10)"
+        required: false
+        default: "2"
+        type: string
+      dnbr_threshold:
+        description: "Limiar mínimo de dNBR para detecção de cicatriz"
+        required: false
+        default: "0.20"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-fire-pipeline
+  cancel-in-progress: false
+
+jobs:
+  detect-and-process:
+    name: Consultar FIRMS e processar Sentinel-2 (GEE)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Instalar dependências
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Consultar focos de calor (NASA FIRMS)
+        env:
+          FIRMS_MAP_KEY: ${{ secrets.FIRMS_MAP_KEY }}
+        run: |
+          DAYS="${{ github.event.inputs.days || '2' }}"
+          python scripts/check_fires.py --days "$DAYS"
+
+      - name: Processar cicatrizes Sentinel-2 (Google Earth Engine)
+        env:
+          GEE_SERVICE_ACCOUNT: ${{ secrets.GEE_SERVICE_ACCOUNT }}
+          GEE_PRIVATE_KEY_JSON: ${{ secrets.GEE_PRIVATE_KEY_JSON }}
+        run: |
+          THRESHOLD="${{ github.event.inputs.dnbr_threshold || '0.20' }}"
+          python scripts/process_scars.py --dnbr-threshold "$THRESHOLD"
+
+      - name: Commit e push dos resultados em data/ e site/data/
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ site/data/
+          if git diff --cached --quiet; then
+            echo "Nenhuma alteração detectada em data/ ou site/data/."
+          else
+            git commit -m "chore(data): atualização diária de focos e cicatrizes ($(date -u +'%Y-%m-%d'))"
+            git push
+          fi

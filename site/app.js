@@ -1,0 +1,759 @@
+/**
+ * Frontend interativo — Cicatrizes de Incêndio em São Carlos (SP)
+ * Mapa Leaflet + catálogo JSON + download de GeoJSON (QGIS) e CSV.
+ */
+
+const SAO_CARLOS_CENTER = [-22.0174, -47.8908];
+const DEFAULT_ZOOM = 12;
+
+const state = {
+  catalogo: null,
+  cicatrizes: [],
+  pendentes: [],
+  geoJsonCache: new Map(),
+  scarLayers: new Map(),
+  pendingMarkers: new Map(),
+  selectedId: null,
+  statusFilter: "todos",
+  searchQuery: "",
+  dateStart: "",
+  dateEnd: "",
+  demoMode: false,
+};
+
+// Elementos do DOM
+const els = {
+  lastUpdated: document.getElementById("last-updated"),
+  demoBadge: document.getElementById("demo-badge"),
+  demoBanner: document.getElementById("demo-banner"),
+  kpiTotalCicatrizes: document.getElementById("kpi-total-cicatrizes"),
+  kpiAreaTotal: document.getElementById("kpi-area-total"),
+  kpiPendentes: document.getElementById("kpi-pendentes"),
+  searchInput: document.getElementById("search-input"),
+  dateStart: document.getElementById("date-start"),
+  dateEnd: document.getElementById("date-end"),
+  btnClearFilters: document.getElementById("btn-clear-filters"),
+  btnDownloadCsv: document.getElementById("btn-download-csv"),
+  btnLoadDemo: document.getElementById("btn-load-demo"),
+  btnExitDemo: document.getElementById("btn-exit-demo"),
+  tabButtons: Array.from(document.querySelectorAll(".tab-btn")),
+  eventList: document.getElementById("event-list"),
+  emptyState: document.getElementById("empty-state"),
+  detailPanel: document.getElementById("detail-panel"),
+  detailStatusBadge: document.getElementById("detail-status-badge"),
+  detailTitle: document.getElementById("detail-title"),
+  detailGrid: document.getElementById("detail-grid"),
+  detailActions: document.getElementById("detail-actions"),
+  btnCloseDetail: document.getElementById("btn-close-detail"),
+};
+
+// Inicialização do mapa Leaflet
+const map = L.map("map", {
+  center: SAO_CARLOS_CENTER,
+  zoom: DEFAULT_ZOOM,
+  zoomControl: true,
+});
+
+const esriSatellite = L.tileLayer(
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+  {
+    attribution: "Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics",
+    maxZoom: 19,
+  }
+);
+
+const osmStandard = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  attribution: "&copy; OpenStreetMap contributors",
+  maxZoom: 19,
+});
+
+const cartoDark = L.tileLayer(
+  "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+  {
+    attribution: "&copy; OpenStreetMap &copy; CARTO",
+    maxZoom: 19,
+  }
+);
+
+esriSatellite.addTo(map);
+
+const scarsLayerGroup = L.layerGroup().addTo(map);
+const pendingLayerGroup = L.layerGroup().addTo(map);
+
+L.control
+  .layers(
+    {
+      "Satélite (Esri World Imagery)": esriSatellite,
+      OpenStreetMap: osmStandard,
+      "Escuro (CartoDB)": cartoDark,
+    },
+    {
+      "Cicatrizes de Queimada (dNBR)": scarsLayerGroup,
+      "Focos Aguardando Satélite": pendingLayerGroup,
+    },
+    { position: "topright", collapsed: false }
+  )
+  .addTo(map);
+
+// Legenda fixa no canto inferior esquerdo
+const legendControl = L.control({ position: "bottomleft" });
+legendControl.onAdd = () => {
+  const div = L.DomUtil.create("div", "map-legend");
+  div.innerHTML = `
+    <div class="legend-row">
+      <span class="legend-swatch-scar"></span>
+      <span>Cicatriz vetorizada (dNBR &gt; 0,20)</span>
+    </div>
+    <div class="legend-row">
+      <span class="legend-swatch-pending"></span>
+      <span>Foco pendente de imagem limpa</span>
+    </div>
+  `;
+  return div;
+};
+legendControl.addTo(map);
+
+function escapeHtml(text) {
+  return String(text ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function formatDateBr(isoDate) {
+  if (!isoDate) return "—";
+  const parts = String(isoDate).split("-");
+  if (parts.length !== 3) return isoDate;
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
+function formatDateTimeBr(isoTimestamp) {
+  if (!isoTimestamp) return "—";
+  const dt = new Date(isoTimestamp);
+  if (Number.isNaN(dt.getTime())) return isoTimestamp;
+  return dt.toLocaleString("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function formatNumberBr(value, decimals = 2) {
+  if (value === null || value === undefined || Number.isNaN(Number(value))) {
+    return "—";
+  }
+  return Number(value).toLocaleString("pt-BR", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+}
+
+function scarColorBySeverity(dnbrMedio) {
+  const val = Number(dnbrMedio || 0);
+  if (val >= 0.66) return { color: "#dc2626", fillColor: "#ef4444" };
+  if (val >= 0.44) return { color: "#ea580c", fillColor: "#f97316" };
+  return { color: "#f97316", fillColor: "#fb923c" };
+}
+
+function createDemoCatalog() {
+  const demoId = "DEMO-20240824-001";
+  const demoGeoJson = {
+    type: "FeatureCollection",
+    name: demoId,
+    features: [
+      {
+        type: "Feature",
+        properties: {
+          id_evento: demoId,
+          data_foco: "2024-08-24",
+          data_imagem_pos: "2024-08-29",
+          area_ha: 42.85,
+          dnbr_medio: 0.468,
+          dnbr_max: 0.712,
+          severidade: "Moderada-Alta",
+          satelite_foco: "VIIRS (NOAA-20)",
+          municipio: "São Carlos",
+          uf: "SP",
+          cod_ibge: 3548906,
+        },
+        geometry: {
+          type: "Polygon",
+          coordinates: [
+            [
+              [-47.902, -22.011],
+              [-47.895, -22.008],
+              [-47.889, -22.012],
+              [-47.891, -22.018],
+              [-47.898, -22.019],
+              [-47.904, -22.015],
+              [-47.902, -22.011],
+            ],
+          ],
+        },
+      },
+    ],
+  };
+
+  state.geoJsonCache.set(demoId, demoGeoJson);
+
+  return {
+    atualizado_em: new Date().toISOString(),
+    municipio: "São Carlos",
+    uf: "SP",
+    cod_ibge: 3548906,
+    resumo: {
+      total_cicatrizes: 1,
+      area_total_ha: 42.85,
+      focos_pendentes: 1,
+    },
+    cicatrizes: [
+      {
+        id_evento: demoId,
+        data_foco: "2024-08-24",
+        data_imagem_pos: "2024-08-29",
+        lat: -22.0135,
+        lon: -47.8965,
+        area_ha: 42.85,
+        dnbr_medio: 0.468,
+        dnbr_max: 0.712,
+        severidade: "Moderada-Alta",
+        satelite_foco: "VIIRS (NOAA-20)",
+        nuvens_pos_pct: 2.4,
+        geojson_path: `data/cicatrizes/${demoId}.geojson`,
+      },
+    ],
+    pendentes: [
+      {
+        id_evento: "DEMO-PENDENTE-002",
+        data_foco: "2024-09-02",
+        hora_foco_utc: "17:35",
+        lat: -21.978,
+        lon: -47.861,
+        num_focos: 3,
+        satelite_foco: "VIIRS (SNPP), MODIS (Aqua)",
+        frp_max_mw: 38.4,
+        confianca: "alta",
+        status: "pendente",
+        observacao: "Exemplo ilustrativo aguardando imagem Sentinel-2 com < 20% de nuvens.",
+      },
+    ],
+  };
+}
+
+async function fetchCatalog() {
+  try {
+    const response = await fetch("data/catalogo.json", { cache: "no-store" });
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    const data = await response.json();
+    state.demoMode = false;
+    await applyCatalogData(data);
+  } catch (err) {
+    console.warn("Não foi possível carregar data/catalogo.json:", err);
+    await applyCatalogData({
+      atualizado_em: null,
+      resumo: { total_cicatrizes: 0, area_total_ha: 0, focos_pendentes: 0 },
+      cicatrizes: [],
+      pendentes: [],
+    });
+  }
+}
+
+async function applyCatalogData(data) {
+  state.catalogo = data;
+  state.cicatrizes = Array.isArray(data.cicatrizes) ? data.cicatrizes : [];
+  state.pendentes = Array.isArray(data.pendentes) ? data.pendentes : [];
+  state.selectedId = null;
+
+  els.demoBadge.classList.toggle("hidden", !state.demoMode);
+  els.demoBanner.classList.toggle("hidden", !state.demoMode);
+
+  els.lastUpdated.textContent = `Atualizado em: ${formatDateTimeBr(data.atualizado_em)}`;
+
+  const totalScars = state.cicatrizes.length;
+  const totalArea = state.cicatrizes.reduce((acc, item) => acc + Number(item.area_ha || 0), 0);
+  const totalPending = state.pendentes.length;
+
+  els.kpiTotalCicatrizes.textContent = String(totalScars);
+  els.kpiAreaTotal.textContent = `${formatNumberBr(totalArea, 2)} ha`;
+  els.kpiPendentes.textContent = String(totalPending);
+
+  if (!state.demoMode) {
+    await preloadScarGeoJsons(state.cicatrizes);
+  }
+
+  renderMapLayers();
+  renderList();
+  hideDetails();
+}
+
+async function preloadScarGeoJsons(cicatrizes) {
+  const tasks = cicatrizes.map(async (item) => {
+    if (!item.geojson_path || state.geoJsonCache.has(item.id_evento)) return;
+    try {
+      const resp = await fetch(item.geojson_path, { cache: "no-store" });
+      if (!resp.ok) return;
+      const geojson = await resp.json();
+      state.geoJsonCache.set(item.id_evento, geojson);
+    } catch (err) {
+      console.warn(`Erro ao carregar GeoJSON ${item.geojson_path}:`, err);
+    }
+  });
+  await Promise.allSettled(tasks);
+}
+
+function renderMapLayers() {
+  scarsLayerGroup.clearLayers();
+  pendingLayerGroup.clearLayers();
+  state.scarLayers.clear();
+  state.pendingMarkers.clear();
+
+  for (const scar of state.cicatrizes) {
+    const geojson = state.geoJsonCache.get(scar.id_evento);
+    if (!geojson) continue;
+
+    const palette = scarColorBySeverity(scar.dnbr_medio);
+    const layer = L.geoJSON(geojson, {
+      style: {
+        color: palette.color,
+        fillColor: palette.fillColor,
+        weight: 2,
+        opacity: 0.95,
+        fillOpacity: 0.45,
+      },
+    });
+
+    layer.on("click", () => selectEvent(scar.id_evento, false));
+    layer.on("mouseover", () => {
+      if (state.selectedId !== scar.id_evento) {
+        layer.setStyle({ weight: 3, fillOpacity: 0.62 });
+      }
+    });
+    layer.on("mouseout", () => {
+      if (state.selectedId !== scar.id_evento) {
+        layer.setStyle({ weight: 2, fillOpacity: 0.45 });
+      }
+    });
+
+    layer.bindPopup(`
+      <strong>${escapeHtml(scar.id_evento)}</strong><br/>
+      Foco: ${escapeHtml(formatDateBr(scar.data_foco))}<br/>
+      Área queimada: <strong>${escapeHtml(formatNumberBr(scar.area_ha, 2))} ha</strong><br/>
+      dNBR médio: ${escapeHtml(formatNumberBr(scar.dnbr_medio, 3))} (${escapeHtml(scar.severidade || "—")})
+    `);
+
+    layer.addTo(scarsLayerGroup);
+    state.scarLayers.set(scar.id_evento, layer);
+  }
+
+  for (const pend of state.pendentes) {
+    if (pend.lat === undefined || pend.lon === undefined) continue;
+    const icon = L.divIcon({
+      className: "pending-marker-wrapper",
+      html: '<div class="pending-pulse-dot"></div>',
+      iconSize: [16, 16],
+      iconAnchor: [8, 8],
+    });
+
+    const marker = L.marker([Number(pend.lat), Number(pend.lon)], { icon });
+    marker.on("click", () => selectEvent(pend.id_evento, false));
+    marker.bindPopup(`
+      <strong>${escapeHtml(pend.id_evento)}</strong> (Pendente)<br/>
+      Foco: ${escapeHtml(formatDateBr(pend.data_foco))} ${escapeHtml(pend.hora_foco_utc || "")} UTC<br/>
+      Satélite: ${escapeHtml(pend.satelite_foco || "—")}<br/>
+      <em>${escapeHtml(pend.observacao || "Aguardando imagem Sentinel-2 limpa")}</em>
+    `);
+
+    marker.addTo(pendingLayerGroup);
+    state.pendingMarkers.set(pend.id_evento, marker);
+  }
+}
+
+function getCombinedFilteredEvents() {
+  const scarItems = state.cicatrizes.map((item) => ({
+    ...item,
+    _tipo: "cicatriz",
+  }));
+  const pendingItems = state.pendentes.map((item) => ({
+    ...item,
+    _tipo: "pendente",
+  }));
+
+  const combined = [...scarItems, ...pendingItems].sort((a, b) => {
+    const cmp = String(b.data_foco || "").localeCompare(String(a.data_foco || ""));
+    if (cmp !== 0) return cmp;
+    return String(b.id_evento || "").localeCompare(String(a.id_evento || ""));
+  });
+
+  const q = state.searchQuery.trim().toLowerCase();
+
+  return combined.filter((item) => {
+    if (state.statusFilter !== "todos" && item._tipo !== state.statusFilter) {
+      return false;
+    }
+    if (state.dateStart && String(item.data_foco || "") < state.dateStart) {
+      return false;
+    }
+    if (state.dateEnd && String(item.data_foco || "") > state.dateEnd) {
+      return false;
+    }
+    if (q) {
+      const haystack = [
+        item.id_evento,
+        item.data_foco,
+        item.satelite_foco,
+        item.severidade,
+        item.observacao,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      if (!haystack.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderList() {
+  const totalRealItems = state.cicatrizes.length + state.pendentes.length;
+  const filtered = getCombinedFilteredEvents();
+
+  els.eventList.innerHTML = "";
+
+  if (totalRealItems === 0) {
+    els.emptyState.classList.remove("hidden");
+    els.eventList.classList.add("hidden");
+    return;
+  }
+
+  els.emptyState.classList.add("hidden");
+  els.eventList.classList.remove("hidden");
+
+  if (filtered.length === 0) {
+    els.eventList.innerHTML = `
+      <div class="empty-state" style="padding: 18px 8px;">
+        <p>Nenhum evento corresponde aos filtros aplicados.</p>
+      </div>
+    `;
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+  for (const item of filtered) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "event-card";
+    if (state.selectedId === item.id_evento) {
+      btn.classList.add("selected");
+    }
+
+    const isScar = item._tipo === "cicatriz";
+    const pillClass = isScar ? "pill-scar" : "pill-pending";
+    const pillLabel = isScar ? "Cicatriz" : "Pendente";
+
+    const metaHtml = isScar
+      ? `
+        <span>Foco: <strong>${escapeHtml(formatDateBr(item.data_foco))}</strong></span>
+        <span>Área: <strong>${escapeHtml(formatNumberBr(item.area_ha, 2))} ha</strong></span>
+        <span>dNBR: <strong>${escapeHtml(formatNumberBr(item.dnbr_medio, 3))}</strong></span>
+        <span>Severidade: <strong>${escapeHtml(item.severidade || "—")}</strong></span>
+      `
+      : `
+        <span>Foco: <strong>${escapeHtml(formatDateBr(item.data_foco))}</strong></span>
+        <span>Detecções: <strong>${escapeHtml(item.num_focos || 1)}</strong></span>
+        <span>Satélite: <strong>${escapeHtml(item.satelite_foco || "—")}</strong></span>
+        <span>Status: <strong>Aguardando S2</strong></span>
+      `;
+
+    btn.innerHTML = `
+      <div class="event-card-top">
+        <span class="event-id">${escapeHtml(item.id_evento)}</span>
+        <span class="status-pill ${pillClass}">${pillLabel}</span>
+      </div>
+      <div class="event-meta">${metaHtml}</div>
+    `;
+
+    btn.addEventListener("click", () => selectEvent(item.id_evento, true));
+    fragment.appendChild(btn);
+  }
+
+  els.eventList.appendChild(fragment);
+}
+
+function selectEvent(eventId, shouldZoom = true) {
+  state.selectedId = eventId;
+
+  for (const [id, layer] of state.scarLayers.entries()) {
+    layer.setStyle(
+      id === eventId
+        ? { weight: 3.5, fillOpacity: 0.72, color: "#fef08a" }
+        : { weight: 2, fillOpacity: 0.45, color: scarColorBySeverity(0.3).color }
+    );
+  }
+
+  const scar = state.cicatrizes.find((c) => c.id_evento === eventId);
+  if (scar) {
+    const layer = state.scarLayers.get(eventId);
+    if (layer && shouldZoom) {
+      const bounds = layer.getBounds();
+      if (bounds && bounds.isValid()) {
+        map.fitBounds(bounds.pad(0.35), { maxZoom: 15 });
+      }
+    }
+    if (layer) {
+      layer.openPopup();
+    }
+    showDetails(scar, "cicatriz");
+    renderList();
+    return;
+  }
+
+  const pend = state.pendentes.find((p) => p.id_evento === eventId);
+  if (pend) {
+    const marker = state.pendingMarkers.get(eventId);
+    if (marker && shouldZoom) {
+      map.setView(marker.getLatLng(), 14);
+    }
+    if (marker) {
+      marker.openPopup();
+    }
+    showDetails(pend, "pendente");
+    renderList();
+  }
+}
+
+function showDetails(item, tipo) {
+  els.detailPanel.classList.remove("hidden");
+  els.detailTitle.textContent = item.id_evento;
+
+  const isScar = tipo === "cicatriz";
+  els.detailStatusBadge.textContent = isScar ? "Cicatriz Mapeada" : "Aguardando Sentinel-2";
+  els.detailStatusBadge.className = `status-pill ${isScar ? "pill-scar" : "pill-pending"}`;
+
+  const rows = isScar
+    ? [
+        ["Data do Foco", formatDateBr(item.data_foco)],
+        ["Imagem Sentinel-2", formatDateBr(item.data_imagem_pos)],
+        ["Área Queimada", `${formatNumberBr(item.area_ha, 2)} ha`],
+        ["dNBR Médio / Máx", `${formatNumberBr(item.dnbr_medio, 3)} / ${formatNumberBr(item.dnbr_max ?? item.dnbr_medio, 3)}`],
+        ["Severidade", item.severidade || "—"],
+        ["Satélite do Foco", item.satelite_foco || "—"],
+      ]
+    : [
+        ["Data do Foco", formatDateBr(item.data_foco)],
+        ["Hora (UTC)", item.hora_foco_utc || "—"],
+        ["Focos Agrupados", String(item.num_focos || 1)],
+        ["FRP Máximo", item.frp_max_mw ? `${formatNumberBr(item.frp_max_mw, 1)} MW` : "—"],
+        ["Satélite", item.satelite_foco || "—"],
+        ["Coordenadas", `${Number(item.lat).toFixed(4)}, ${Number(item.lon).toFixed(4)}`],
+      ];
+
+  els.detailGrid.innerHTML = rows
+    .map(
+      ([label, value]) => `
+      <div class="detail-item">
+        <dt>${escapeHtml(label)}</dt>
+        <dd>${escapeHtml(value)}</dd>
+      </div>
+    `
+    )
+    .join("");
+
+  els.detailActions.innerHTML = "";
+
+  if (isScar) {
+    const btnGeoJson = document.createElement("button");
+    btnGeoJson.type = "button";
+    btnGeoJson.className = "btn btn-primary btn-sm";
+    btnGeoJson.textContent = "Baixar GeoJSON da Cicatriz";
+    btnGeoJson.addEventListener("click", () => downloadScarGeoJson(item));
+    els.detailActions.appendChild(btnGeoJson);
+  }
+
+  const btnCsv = document.createElement("button");
+  btnCsv.type = "button";
+  btnCsv.className = "btn btn-secondary btn-sm";
+  btnCsv.textContent = "Baixar Catálogo Completo (CSV)";
+  btnCsv.addEventListener("click", downloadCatalogCsv);
+  els.detailActions.appendChild(btnCsv);
+}
+
+function hideDetails() {
+  state.selectedId = null;
+  els.detailPanel.classList.add("hidden");
+}
+
+function triggerBlobDownload(filename, content, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+}
+
+async function downloadScarGeoJson(scar) {
+  let geojson = state.geoJsonCache.get(scar.id_evento);
+  if (!geojson && scar.geojson_path) {
+    try {
+      const resp = await fetch(scar.geojson_path, { cache: "no-store" });
+      if (resp.ok) {
+        geojson = await resp.json();
+        state.geoJsonCache.set(scar.id_evento, geojson);
+      }
+    } catch (err) {
+      console.error("Erro ao baixar GeoJSON:", err);
+    }
+  }
+
+  if (!geojson) {
+    alert("Arquivo GeoJSON ainda não disponível para este evento.");
+    return;
+  }
+
+  triggerBlobDownload(
+    `${scar.id_evento}.geojson`,
+    JSON.stringify(geojson, null, 2),
+    "application/geo+json;charset=utf-8"
+  );
+}
+
+function csvEscape(value) {
+  const str = String(value ?? "");
+  if (/[",;\n\r]/.test(str)) {
+    return `"${str.replaceAll('"', '""')}"`;
+  }
+  return str;
+}
+
+function downloadCatalogCsv() {
+  const headers = [
+    "id_evento",
+    "status",
+    "data_foco",
+    "data_imagem_pos",
+    "area_ha",
+    "dnbr_medio",
+    "severidade",
+    "satelite_foco",
+    "lat",
+    "lon",
+    "municipio",
+    "uf",
+    "cod_ibge",
+    "geojson_path",
+  ];
+
+  const rows = [
+    ...state.cicatrizes.map((c) => [
+      c.id_evento,
+      "processado",
+      c.data_foco,
+      c.data_imagem_pos || "",
+      c.area_ha ?? "",
+      c.dnbr_medio ?? "",
+      c.severidade || "",
+      c.satelite_foco || "",
+      c.lat ?? "",
+      c.lon ?? "",
+      "São Carlos",
+      "SP",
+      3548906,
+      c.geojson_path || "",
+    ]),
+    ...state.pendentes.map((p) => [
+      p.id_evento,
+      "pendente",
+      p.data_foco,
+      "",
+      "",
+      "",
+      "",
+      p.satelite_foco || "",
+      p.lat ?? "",
+      p.lon ?? "",
+      "São Carlos",
+      "SP",
+      3548906,
+      "",
+    ]),
+  ];
+
+  const csvContent =
+    "\uFEFF" +
+    [headers, ...rows].map((row) => row.map(csvEscape).join(",")).join("\r\n") +
+    "\r\n";
+
+  triggerBlobDownload(
+    "catalogo_cicatrizes_sao_carlos.csv",
+    csvContent,
+    "text/csv;charset=utf-8"
+  );
+}
+
+// Eventos da interface
+els.searchInput.addEventListener("input", (e) => {
+  state.searchQuery = e.target.value;
+  renderList();
+});
+
+els.dateStart.addEventListener("change", (e) => {
+  state.dateStart = e.target.value;
+  renderList();
+});
+
+els.dateEnd.addEventListener("change", (e) => {
+  state.dateEnd = e.target.value;
+  renderList();
+});
+
+els.btnClearFilters.addEventListener("click", () => {
+  state.searchQuery = "";
+  state.dateStart = "";
+  state.dateEnd = "";
+  state.statusFilter = "todos";
+  els.searchInput.value = "";
+  els.dateStart.value = "";
+  els.dateEnd.value = "";
+  els.tabButtons.forEach((b) => b.classList.toggle("active", b.dataset.filter === "todos"));
+  renderList();
+});
+
+els.tabButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    state.statusFilter = btn.dataset.filter || "todos";
+    els.tabButtons.forEach((b) => b.classList.toggle("active", b === btn));
+    renderList();
+  });
+});
+
+els.btnDownloadCsv.addEventListener("click", downloadCatalogCsv);
+els.btnCloseDetail.addEventListener("click", () => {
+  hideDetails();
+  renderList();
+});
+
+els.btnLoadDemo.addEventListener("click", async () => {
+  state.demoMode = true;
+  const demoCatalog = createDemoCatalog();
+  await applyCatalogData(demoCatalog);
+  selectEvent("DEMO-20240824-001", true);
+});
+
+els.btnExitDemo.addEventListener("click", () => {
+  state.demoMode = false;
+  state.geoJsonCache.clear();
+  map.setView(SAO_CARLOS_CENTER, DEFAULT_ZOOM);
+  fetchCatalog();
+});
+
+// Carrega o catálogo inicial ao abrir a página
+fetchCatalog();

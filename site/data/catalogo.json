@@ -1,0 +1,13 @@
+{
+  "atualizado_em": null,
+  "municipio": "São Carlos",
+  "uf": "SP",
+  "cod_ibge": 3548906,
+  "resumo": {
+    "total_cicatrizes": 0,
+    "area_total_ha": 0.0,
+    "focos_pendentes": 0
+  },
+  "cicatrizes": [],
+  "pendentes": []
+}
