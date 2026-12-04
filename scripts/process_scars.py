@@ -793,6 +793,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=25,
         help="Dias após o foco para marcar evento sem imagem limpa como expirado (padrão: 25).",
     )
+    parser.add_argument(
+        "--max-events",
+        type=int,
+        default=0,
+        help="Limite máximo de eventos pendentes por execução (0 = todos).",
+    )
     return parser.parse_args(argv)
 
 
@@ -909,6 +915,9 @@ def run_queue_mode(args: argparse.Namespace, bbox_meta: dict[str, Any]) -> int:
         save_json(CATALOG_PATH, catalog)
         return 0
 
+    if args.max_events > 0:
+        pending_events = pending_events[: args.max_events]
+
     init_gee()
     logger.info("Iniciando processamento de %d evento(s) pendente(s)...", len(pending_events))
 
@@ -920,7 +929,7 @@ def run_queue_mode(args: argparse.Namespace, bbox_meta: dict[str, Any]) -> int:
         "erro": 0,
     }
 
-    for ev in pending_events:
+    for idx, ev in enumerate(pending_events, start=1):
         now_iso = utc_now_iso()
         try:
             result = process_single_event(
@@ -964,6 +973,15 @@ def run_queue_mode(args: argparse.Namespace, bbox_meta: dict[str, Any]) -> int:
             ev["atualizado_em"] = now_iso
             ev["observacao"] = f"Erro temporário no processamento GEE: {str(exc)[:180]}"
             contadores["erro"] += 1
+
+        if idx % 10 == 0:
+            queue_data["atualizado_em"] = utc_now_iso()
+            save_json(QUEUE_PATH, queue_data)
+            save_json(
+                CATALOG_PATH,
+                build_catalog(queue_data, bbox_meta, existing_catalog=existing_catalog),
+            )
+            logger.info("Checkpoint salvo (%d/%d eventos processados).", idx, len(pending_events))
 
     queue_data["atualizado_em"] = utc_now_iso()
     save_json(QUEUE_PATH, queue_data)

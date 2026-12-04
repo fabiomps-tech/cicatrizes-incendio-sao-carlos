@@ -1,0 +1,73 @@
+name: Carga Histórica (BDQueimadas + GEE)
+
+on:
+  workflow_dispatch:
+    inputs:
+      years:
+        description: "Anos para importar do INPE BDQueimadas (ex: 2025 2026)"
+        required: false
+        default: "2025 2026"
+        type: string
+      dnbr_threshold:
+        description: "Limiar mínimo de dNBR para detecção de cicatriz"
+        required: false
+        default: "0.20"
+        type: string
+      max_events:
+        description: "Limite máximo de eventos pendentes (0 = todos)"
+        required: false
+        default: "0"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-fire-pipeline
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    name: Importar histórico BDQueimadas e processar Sentinel-2 (GEE)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Instalar dependências
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Carregar focos históricos (INPE BDQueimadas)
+        run: |
+          YEARS="${{ github.event.inputs.years || '2025 2026' }}"
+          python scripts/backfill_history.py --years $YEARS
+
+      - name: Processar cicatrizes Sentinel-2 (Google Earth Engine)
+        env:
+          GEE_SERVICE_ACCOUNT: ${{ secrets.GEE_SERVICE_ACCOUNT }}
+          GEE_PRIVATE_KEY_JSON: ${{ secrets.GEE_PRIVATE_KEY_JSON }}
+        run: |
+          THRESHOLD="${{ github.event.inputs.dnbr_threshold || '0.20' }}"
+          MAX_EVENTS="${{ github.event.inputs.max_events || '0' }}"
+          python scripts/process_scars.py --dnbr-threshold "$THRESHOLD" --max-events "$MAX_EVENTS"
+
+      - name: Commit e push dos resultados em data/ e site/data/
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ site/data/
+          if git diff --cached --quiet; then
+            echo "Nenhuma alteração detectada em data/ ou site/data/."
+          else
+            git commit -m "chore(data): carga histórica BDQueimadas + GEE ($(date -u +'%Y-%m-%d'))"
+            git push
+          fi

@@ -9,6 +9,7 @@ on:
   workflow_run:
     workflows:
       - "Pipeline Diário de Queimadas"
+      - "Carga Histórica (BDQueimadas + GEE)"
     types:
       - completed
   workflow_dispatch:

@@ -36,6 +36,7 @@ const els = {
   calPrev: document.getElementById("cal-prev"),
   calNext: document.getElementById("cal-next"),
   calMonthLabel: document.getElementById("cal-month-label"),
+  calJumpSelect: document.getElementById("cal-jump-select"),
   btnClearDate: document.getElementById("btn-clear-date"),
   calGrid: document.getElementById("cal-grid"),
   calSummary: document.getElementById("cal-summary"),
@@ -351,6 +352,62 @@ function getMostRecentEventDate() {
   return allDates[0];
 }
 
+function renderCalendarJumpSelect(byDate) {
+  const select = els.calJumpSelect;
+  if (!select) return;
+
+  const monthMap = new Map();
+  for (const [iso, entry] of byDate.entries()) {
+    const ym = iso.slice(0, 7);
+    if (!monthMap.has(ym)) {
+      monthMap.set(ym, { days: 0, scars: 0, pendentes: 0, area: 0 });
+    }
+    const stats = monthMap.get(ym);
+    stats.days += 1;
+    stats.scars += entry.scars.length;
+    stats.pendentes += entry.pendentes.length;
+    stats.area += entry.scars.reduce((acc, s) => acc + Number(s.area_ha || 0), 0);
+  }
+
+  const monthsSorted = Array.from(monthMap.keys()).sort((a, b) => b.localeCompare(a));
+  if (monthsSorted.length === 0) {
+    select.classList.add("hidden");
+    select.innerHTML = "";
+    return;
+  }
+
+  select.classList.remove("hidden");
+  select.innerHTML = "";
+
+  const currentYm = `${state.calendarYear}-${String(state.calendarMonth + 1).padStart(2, "0")}`;
+  if (!monthMap.has(currentYm)) {
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = `Meses com registros (${monthsSorted.length})...`;
+    placeholder.selected = true;
+    select.appendChild(placeholder);
+  }
+
+  for (const ym of monthsSorted) {
+    const [y, m] = ym.split("-").map(Number);
+    const stats = monthMap.get(ym);
+    const opt = document.createElement("option");
+    opt.value = ym;
+    const labelParts = [`${MONTH_NAMES_PT[m - 1]} ${y}`];
+    labelParts.push(`${stats.days} dia(s)`);
+    if (stats.scars > 0) {
+      labelParts.push(`${stats.scars} cicatriz(es) · ${formatNumberBr(stats.area, 1)} ha`);
+    } else if (stats.pendentes > 0) {
+      labelParts.push(`${stats.pendentes} pendente(s)`);
+    }
+    opt.textContent = labelParts.join(" — ");
+    if (ym === currentYm) {
+      opt.selected = true;
+    }
+    select.appendChild(opt);
+  }
+}
+
 function renderCalendar() {
   const year = state.calendarYear;
   const month = state.calendarMonth;
@@ -358,6 +415,7 @@ function renderCalendar() {
   els.btnClearDate.classList.toggle("hidden", !state.selectedDate);
 
   const byDate = getEventsByDateMap();
+  renderCalendarJumpSelect(byDate);
   const firstWeekday = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
 
@@ -890,6 +948,17 @@ els.calNext.addEventListener("click", () => {
 });
 
 els.btnClearDate.addEventListener("click", () => {
+  state.selectedDate = null;
+  renderCalendar();
+  renderList();
+});
+
+els.calJumpSelect.addEventListener("change", (e) => {
+  const ym = e.target.value;
+  if (!ym) return;
+  const [y, m] = ym.split("-").map(Number);
+  state.calendarYear = y;
+  state.calendarMonth = m - 1;
   state.selectedDate = null;
   renderCalendar();
   renderList();
