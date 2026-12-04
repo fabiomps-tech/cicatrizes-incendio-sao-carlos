@@ -15,7 +15,7 @@ Sistema automatizado de detecção de focos de calor em **São Carlos (SP)** (c�
    - Lê os eventos `pendente` em `data/fila_eventos.json` e cria um buffer de **3 km** ao redor do centroide de cada foco.
    - Busca imagens `COPERNICUS/S2_SR_HARMONIZED` combinadas com `GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED` (usando a banda `SCL` como fallback).
    - Calcula o mosaico mediano limpo **pré-fogo** ($D-30$ a $D-1$) e procura a **primeira imagem limpa pós-fogo** entre $D+1$ e $D+20$ com menos de **20%** de nuvens no buffer.
-   - Caso haja imagem limpa, calcula `NBR = (B8 - B12) / (B8 + B12)` e `dNBR = NBR_pre - NBR_pos`, aplica limiar (`dNBR > 0.20`), filtro morfológico e área mínima (`>= 0,5 ha`), vetoriza com `reduceToVectors` (20 m, `EPSG:4326`), salva em `site/data/cicatrizes/{id_evento}.geojson` e atualiza `site/data/catalogo.json`.
+   - Caso haja imagem limpa, calcula `NBR = (B8 - B12) / (B8 + B12)` e `dNBR = NBR_pre - NBR_pos`, aplica filtros espectrais e espaciais anti-falso positivo (`dNBR > 0.20`, `NDVI_pre > 0.20`, `dNDVI > 0.05`, `NBR_pos < 0.15`, escurecimento no NIR `B8_pos < 0.18` e `< 90%` do pré-fogo, máscara de água `NDWI < 0.10`, área `>= 0,5 ha` e proximidade `<= 1000 m` do foco), vetoriza com `reduceToVectors` (20 m, `EPSG:4326`), salva em `site/data/cicatrizes/{id_evento}.geojson` e atualiza `site/data/catalogo.json`.
    - Eventos com mais de 25 dias sem imagem válida são marcados como `expirado`.
 
 3. **GitHub Actions + GitHub Pages (`site/`)**

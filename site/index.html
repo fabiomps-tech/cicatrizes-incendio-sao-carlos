@@ -84,18 +84,47 @@
               />
             </div>
 
-            <div class="date-row">
-              <div class="date-field">
-                <label for="date-start">De</label>
-                <input id="date-start" type="date" />
+            <div class="calendar-box" aria-label="Calendário de dias com incêndio">
+              <div class="cal-header">
+                <button
+                  id="cal-prev"
+                  class="cal-nav-btn"
+                  type="button"
+                  aria-label="Mês anterior"
+                >
+                  &#9664;
+                </button>
+                <span id="cal-month-label" class="cal-month-label">—</span>
+                <button
+                  id="cal-next"
+                  class="cal-nav-btn"
+                  type="button"
+                  aria-label="Próximo mês"
+                >
+                  &#9654;
+                </button>
+                <button
+                  id="btn-clear-date"
+                  class="btn btn-ghost btn-sm hidden"
+                  type="button"
+                  title="Mostrar todos os dias"
+                >
+                  Todos os dias
+                </button>
               </div>
-              <div class="date-field">
-                <label for="date-end">Até</label>
-                <input id="date-end" type="date" />
+
+              <div class="cal-weekdays" aria-hidden="true">
+                <span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span>
               </div>
-              <button id="btn-clear-filters" class="btn btn-ghost" type="button" title="Limpar filtros">
-                Limpar
-              </button>
+              <div id="cal-grid" class="cal-grid"></div>
+
+              <div class="cal-footer">
+                <div id="cal-summary" class="cal-summary"></div>
+                <div class="cal-legend-dots">
+                  <span><i class="dot-scar"></i> Cicatriz</span>
+                  <span><i class="dot-pending"></i> Pendente</span>
+                </div>
+              </div>
             </div>
 
             <div class="tabs-row" role="tablist" aria-label="Filtrar por status">

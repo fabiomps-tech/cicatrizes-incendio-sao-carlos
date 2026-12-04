@@ -315,6 +315,10 @@ def process_single_event(
     max_cloud_pct: float = 20.0,
     dnbr_threshold: float = 0.20,
     min_area_ha: float = 0.5,
+    min_ndvi_pre: float = 0.20,
+    max_nbr_pos: float = 0.15,
+    max_nir_pos: float = 0.18,
+    max_dist_m: int = 1000,
     output_path: Path | None = None,
     municipio: str = "São Carlos",
     uf: str = "SP",
@@ -328,7 +332,8 @@ def process_single_event(
     `observacao`).
     """
     data_foco = date.fromisoformat(data_foco_str)
-    aoi = ee.Geometry.Point([lon, lat]).buffer(buffer_m)
+    focus_point = ee.Geometry.Point([lon, lat])
+    aoi = focus_point.buffer(buffer_m)
 
     logger.info(
         "Processando evento %s | data_foco=%s | coord=(%.5f, %.5f) | buffer=%dm",
@@ -411,13 +416,34 @@ def process_single_event(
     )
     pre_img = pre_col.map(apply_clear_mask).median()
 
-    # 3. Cálculo do NBR e dNBR
+    # 3. Cálculo espectral anti-falso positivo (dNBR + NDVI pré-fogo + escurecimento NIR + máscara de água)
     nbr_pre = pre_img.normalizedDifference(["B8", "B12"]).rename("NBR")
-    nbr_pos = post_img.normalizedDifference(["B8", "B12"]).rename("NBR")
+    nbr_pos = post_img.normalizedDifference(["B8", "B12"]).rename("NBR_pos")
     dnbr = nbr_pre.subtract(nbr_pos).rename("dNBR")
 
-    # 4. Limiar + suavização morfológica + filtro de área mínima (0,5 ha ≈ 12 px de 20m)
-    scar_binary = dnbr.gt(dnbr_threshold).unmask(0)
+    ndvi_pre = pre_img.normalizedDifference(["B8", "B4"]).rename("NDVI_pre")
+    ndvi_pos = post_img.normalizedDifference(["B8", "B4"]).rename("NDVI_pos")
+    dndvi = ndvi_pre.subtract(ndvi_pos).rename("dNDVI")
+
+    ndwi_pre = pre_img.normalizedDifference(["B3", "B8"]).rename("NDWI_pre")
+    ndwi_pos = post_img.normalizedDifference(["B3", "B8"]).rename("NDWI_pos")
+    not_water = ndwi_pre.lt(0.10).And(ndwi_pos.lt(0.10))
+
+    # Em S2_SR_HARMONIZED a reflectância é escalada por 10000
+    b8_pre_refl = pre_img.select("B8").divide(10000.0).rename("NIR_pre")
+    b8_pos_refl = post_img.select("B8").divide(10000.0).rename("NIR_pos")
+
+    # 4. Máscara combinada: dNBR + vegetação pré-fogo + queda de NDVI + NBR pós baixo + escurecimento NIR + sem água
+    scar_binary = (
+        dnbr.gt(dnbr_threshold)
+        .And(ndvi_pre.gt(min_ndvi_pre))
+        .And(dndvi.gt(0.05))
+        .And(nbr_pos.lt(max_nbr_pos))
+        .And(b8_pos_refl.lt(max_nir_pos))
+        .And(b8_pos_refl.lt(b8_pre_refl.multiply(0.90)))
+        .And(not_water)
+        .unmask(0)
+    )
     smoothed = scar_binary.focal_mode(radius=1, kernelType="square", units="pixels").selfMask()
     min_pixels = max(1, int(min_area_ha * 10000.0 / 400.0))
     connected_ok = smoothed.connectedPixelCount(maxSize=128, eightConnected=True).gte(
@@ -425,7 +451,7 @@ def process_single_event(
     )
     scar_clean = smoothed.updateMask(connected_ok)
 
-    # 5. Vetorização em escala 20 m (EPSG:4326)
+    # 5. Vetorização em escala 20 m (EPSG:4326) + filtro de área mínima e proximidade ao foco
     vectors = scar_clean.reduceToVectors(
         geometry=aoi,
         crs="EPSG:4326",
@@ -436,16 +462,33 @@ def process_single_event(
         maxPixels=1e8,
     )
 
-    vectors_filtered = vectors.map(
-        lambda feat: feat.set("area_ha", feat.geometry().area(maxError=1).divide(10000.0))
+    vectors_area = vectors.map(
+        lambda feat: feat.set(
+            {
+                "area_ha": feat.geometry().area(maxError=1).divide(10000.0),
+                "dist_foco_m": feat.geometry().distance(focus_point, maxError=10),
+            }
+        )
     ).filter(ee.Filter.gte("area_ha", min_area_ha))
 
+    count_area = int(vectors_area.size().getInfo() or 0)
+    vectors_filtered = vectors_area.filter(ee.Filter.lte("dist_foco_m", max_dist_m))
     num_poligonos = int(vectors_filtered.size().getInfo() or 0)
+
     if num_poligonos == 0:
-        obs = (
-            f"Imagem limpa de {post_date_str} ({cloud_pct:.1f}% nuvens) analisada, "
-            f"mas nenhuma cicatriz >= {min_area_ha:.2f} ha com dNBR > {dnbr_threshold:.2f} foi detectada."
-        )
+        if count_area > 0:
+            obs = (
+                f"Imagem limpa de {post_date_str} ({cloud_pct:.1f}% nuvens): "
+                f"{count_area} polígono(s) >= {min_area_ha:.2f} ha encontrado(s), mas todos "
+                f"a mais de {max_dist_m} m do foco (descartados como provável falso positivo)."
+            )
+        else:
+            obs = (
+                f"Imagem limpa de {post_date_str} ({cloud_pct:.1f}% nuvens) analisada, "
+                f"mas nenhuma cicatriz >= {min_area_ha:.2f} ha passou nos filtros espectrais "
+                f"(dNBR>{dnbr_threshold:.2f}, NDVI_pre>{min_ndvi_pre:.2f}, "
+                f"NBR_pos<{max_nbr_pos:.2f}, NIR_pos<{max_nir_pos:.2f})."
+            )
         logger.info("%s: %s", id_evento, obs)
         return {
             "status": "sem_cicatriz_detectada",
@@ -463,8 +506,16 @@ def process_single_event(
     dissolved_geom = vectors_filtered.geometry().dissolve(maxError=1)
     area_ha = round(float(dissolved_geom.area(maxError=1).divide(10000.0).getInfo() or 0.0), 2)
 
+    metrics_img = ee.Image.cat(
+        [
+            dnbr.rename("dNBR"),
+            ndvi_pre.rename("NDVI_pre"),
+            nbr_pos.rename("NBR_pos"),
+            b8_pos_refl.rename("NIR_pos"),
+        ]
+    )
     dnbr_stats = (
-        dnbr.reduceRegion(
+        metrics_img.reduceRegion(
             reducer=ee.Reducer.mean().combine(ee.Reducer.max(), sharedInputs=True),
             geometry=dissolved_geom,
             scale=20,
@@ -475,6 +526,9 @@ def process_single_event(
     )
     dnbr_medio = round(float(dnbr_stats.get("dNBR_mean") or 0.0), 4)
     dnbr_max = round(float(dnbr_stats.get("dNBR_max") or dnbr_medio), 4)
+    ndvi_pre_medio = round(float(dnbr_stats.get("NDVI_pre_mean") or 0.0), 4)
+    nbr_pos_medio = round(float(dnbr_stats.get("NBR_pos_mean") or 0.0), 4)
+    nir_pos_medio = round(float(dnbr_stats.get("NIR_pos_mean") or 0.0), 4)
     severidade = classificar_severidade(dnbr_medio)
 
     geom_dict = clean_geometry_with_shapely(dissolved_geom.getInfo())
@@ -498,6 +552,9 @@ def process_single_event(
                     "area_ha": area_ha,
                     "dnbr_medio": dnbr_medio,
                     "dnbr_max": dnbr_max,
+                    "ndvi_pre_medio": ndvi_pre_medio,
+                    "nbr_pos_medio": nbr_pos_medio,
+                    "nir_pos_medio": nir_pos_medio,
                     "severidade": severidade,
                     "num_poligonos": num_poligonos,
                     "nuvens_pos_pct": cloud_pct,
@@ -689,6 +746,30 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Área mínima em hectares para filtrar ruídos (padrão: 0.5).",
     )
     parser.add_argument(
+        "--min-ndvi-pre",
+        type=float,
+        default=0.20,
+        help="NDVI mínimo pré-fogo para exigir cobertura vegetal antes da queima (padrão: 0.20).",
+    )
+    parser.add_argument(
+        "--max-nbr-pos",
+        type=float,
+        default=0.15,
+        help="NBR máximo pós-fogo permitido para confirmar cicatriz (padrão: 0.15).",
+    )
+    parser.add_argument(
+        "--max-nir-pos",
+        type=float,
+        default=0.18,
+        help="Reflectância máxima no NIR (B8) pós-fogo para separar carvão de palhada/solo (padrão: 0.18).",
+    )
+    parser.add_argument(
+        "--max-dist-m",
+        type=int,
+        default=1000,
+        help="Distância máxima em metros da borda do polígono até o foco (padrão: 1000).",
+    )
+    parser.add_argument(
         "--max-cloud-pct",
         type=float,
         default=20.0,
@@ -746,6 +827,10 @@ def run_manual_mode(args: argparse.Namespace, bbox_meta: dict[str, Any]) -> int:
         max_cloud_pct=args.max_cloud_pct,
         dnbr_threshold=args.dnbr_threshold,
         min_area_ha=args.min_area_ha,
+        min_ndvi_pre=args.min_ndvi_pre,
+        max_nbr_pos=args.max_nbr_pos,
+        max_nir_pos=args.max_nir_pos,
+        max_dist_m=args.max_dist_m,
         output_path=output_path,
         municipio=bbox_meta.get("municipio", "São Carlos"),
         uf=bbox_meta.get("uf", "SP"),
@@ -851,6 +936,10 @@ def run_queue_mode(args: argparse.Namespace, bbox_meta: dict[str, Any]) -> int:
                 max_cloud_pct=args.max_cloud_pct,
                 dnbr_threshold=args.dnbr_threshold,
                 min_area_ha=args.min_area_ha,
+                min_ndvi_pre=args.min_ndvi_pre,
+                max_nbr_pos=args.max_nbr_pos,
+                max_nir_pos=args.max_nir_pos,
+                max_dist_m=args.max_dist_m,
                 municipio=bbox_meta.get("municipio", "São Carlos"),
                 uf=bbox_meta.get("uf", "SP"),
                 cod_ibge=int(bbox_meta.get("cod_ibge", 3548906)),

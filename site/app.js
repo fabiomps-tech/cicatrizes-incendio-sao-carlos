@@ -6,6 +6,8 @@
 const SAO_CARLOS_CENTER = [-22.0174, -47.8908];
 const DEFAULT_ZOOM = 12;
 
+const nowDate = new Date();
+
 const state = {
   catalogo: null,
   cicatrizes: [],
@@ -16,8 +18,9 @@ const state = {
   selectedId: null,
   statusFilter: "todos",
   searchQuery: "",
-  dateStart: "",
-  dateEnd: "",
+  selectedDate: null,
+  calendarYear: nowDate.getFullYear(),
+  calendarMonth: nowDate.getMonth(),
   demoMode: false,
 };
 
@@ -30,9 +33,12 @@ const els = {
   kpiAreaTotal: document.getElementById("kpi-area-total"),
   kpiPendentes: document.getElementById("kpi-pendentes"),
   searchInput: document.getElementById("search-input"),
-  dateStart: document.getElementById("date-start"),
-  dateEnd: document.getElementById("date-end"),
-  btnClearFilters: document.getElementById("btn-clear-filters"),
+  calPrev: document.getElementById("cal-prev"),
+  calNext: document.getElementById("cal-next"),
+  calMonthLabel: document.getElementById("cal-month-label"),
+  btnClearDate: document.getElementById("btn-clear-date"),
+  calGrid: document.getElementById("cal-grid"),
+  calSummary: document.getElementById("cal-summary"),
   btnDownloadCsv: document.getElementById("btn-download-csv"),
   btnLoadDemo: document.getElementById("btn-load-demo"),
   btnExitDemo: document.getElementById("btn-exit-demo"),
@@ -229,7 +235,7 @@ function createDemoCatalog() {
     pendentes: [
       {
         id_evento: "DEMO-PENDENTE-002",
-        data_foco: "2024-09-02",
+        data_foco: "2024-08-29",
         hora_foco_utc: "17:35",
         lat: -21.978,
         lon: -47.861,
@@ -269,6 +275,18 @@ async function applyCatalogData(data) {
   state.cicatrizes = Array.isArray(data.cicatrizes) ? data.cicatrizes : [];
   state.pendentes = Array.isArray(data.pendentes) ? data.pendentes : [];
   state.selectedId = null;
+  state.selectedDate = null;
+
+  const mostRecent = getMostRecentEventDate();
+  if (mostRecent) {
+    const [y, m] = mostRecent.split("-").map(Number);
+    state.calendarYear = y;
+    state.calendarMonth = m - 1;
+  } else {
+    const today = new Date();
+    state.calendarYear = today.getFullYear();
+    state.calendarMonth = today.getMonth();
+  }
 
   els.demoBadge.classList.toggle("hidden", !state.demoMode);
   els.demoBanner.classList.toggle("hidden", !state.demoMode);
@@ -288,8 +306,157 @@ async function applyCatalogData(data) {
   }
 
   renderMapLayers();
+  renderCalendar();
   renderList();
   hideDetails();
+}
+
+const MONTH_NAMES_PT = [
+  "Janeiro",
+  "Fevereiro",
+  "Março",
+  "Abril",
+  "Maio",
+  "Junho",
+  "Julho",
+  "Agosto",
+  "Setembro",
+  "Outubro",
+  "Novembro",
+  "Dezembro",
+];
+
+function getEventsByDateMap() {
+  const byDate = new Map();
+  const ensure = (d) => {
+    if (!byDate.has(d)) byDate.set(d, { scars: [], pendentes: [] });
+    return byDate.get(d);
+  };
+  for (const s of state.cicatrizes) {
+    if (s.data_foco) ensure(s.data_foco).scars.push(s);
+  }
+  for (const p of state.pendentes) {
+    if (p.data_foco) ensure(p.data_foco).pendentes.push(p);
+  }
+  return byDate;
+}
+
+function getMostRecentEventDate() {
+  const allDates = [
+    ...state.cicatrizes.map((c) => c.data_foco),
+    ...state.pendentes.map((p) => p.data_foco),
+  ].filter(Boolean);
+  if (allDates.length === 0) return null;
+  allDates.sort((a, b) => String(b).localeCompare(String(a)));
+  return allDates[0];
+}
+
+function renderCalendar() {
+  const year = state.calendarYear;
+  const month = state.calendarMonth;
+  els.calMonthLabel.textContent = `${MONTH_NAMES_PT[month]} ${year}`;
+  els.btnClearDate.classList.toggle("hidden", !state.selectedDate);
+
+  const byDate = getEventsByDateMap();
+  const firstWeekday = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  els.calGrid.innerHTML = "";
+  const fragment = document.createDocumentFragment();
+
+  for (let i = 0; i < firstWeekday; i += 1) {
+    const emptyCell = document.createElement("span");
+    emptyCell.className = "cal-day cal-empty";
+    fragment.appendChild(emptyCell);
+  }
+
+  let fireDaysInMonth = 0;
+
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    const entry = byDate.get(iso);
+    const scarsCount = entry ? entry.scars.length : 0;
+    const pendCount = entry ? entry.pendentes.length : 0;
+    const hasAny = scarsCount + pendCount > 0;
+
+    if (hasAny) fireDaysInMonth += 1;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cal-day";
+    btn.textContent = String(day);
+
+    if (scarsCount > 0 && pendCount > 0) {
+      btn.classList.add("has-both");
+    } else if (scarsCount > 0) {
+      btn.classList.add("has-scar");
+    } else if (pendCount > 0) {
+      btn.classList.add("has-pending");
+    } else {
+      btn.disabled = true;
+    }
+
+    if (state.selectedDate === iso) {
+      btn.classList.add("selected");
+    }
+
+    if (hasAny) {
+      const parts = [];
+      if (scarsCount > 0) {
+        const dayArea = entry.scars.reduce((acc, s) => acc + Number(s.area_ha || 0), 0);
+        parts.push(`${scarsCount} cicatriz(es) (${formatNumberBr(dayArea, 2)} ha)`);
+      }
+      if (pendCount > 0) {
+        parts.push(`${pendCount} foco(s) pendente(s)`);
+      }
+      btn.title = `${formatDateBr(iso)}: ${parts.join(" · ")}`;
+      btn.addEventListener("click", () => {
+        if (state.selectedDate === iso) {
+          state.selectedDate = null;
+          renderCalendar();
+          renderList();
+          return;
+        }
+        state.selectedDate = iso;
+        renderCalendar();
+        renderList();
+        const firstEvent = entry.scars[0] || entry.pendentes[0];
+        if (firstEvent) {
+          selectEvent(firstEvent.id_evento, true);
+        }
+      });
+    }
+
+    fragment.appendChild(btn);
+  }
+
+  els.calGrid.appendChild(fragment);
+
+  els.calSummary.innerHTML = "";
+  if (fireDaysInMonth > 0) {
+    const label = fireDaysInMonth === 1 ? "1 dia com incêndio neste mês" : `${fireDaysInMonth} dias com incêndio neste mês`;
+    els.calSummary.textContent = label;
+  } else {
+    const mostRecent = getMostRecentEventDate();
+    if (mostRecent) {
+      const [ry, rm] = mostRecent.split("-").map(Number);
+      const span = document.createElement("span");
+      span.textContent = "Sem registros neste mês · ";
+      const jumpBtn = document.createElement("button");
+      jumpBtn.type = "button";
+      jumpBtn.className = "cal-jump-btn";
+      jumpBtn.textContent = `Ir para ${String(rm).padStart(2, "0")}/${ry}`;
+      jumpBtn.addEventListener("click", () => {
+        state.calendarYear = ry;
+        state.calendarMonth = rm - 1;
+        renderCalendar();
+      });
+      els.calSummary.appendChild(span);
+      els.calSummary.appendChild(jumpBtn);
+    } else {
+      els.calSummary.textContent = "Nenhum dia com foco registrado";
+    }
+  }
 }
 
 async function preloadScarGeoJsons(cicatrizes) {
@@ -396,10 +563,7 @@ function getCombinedFilteredEvents() {
     if (state.statusFilter !== "todos" && item._tipo !== state.statusFilter) {
       return false;
     }
-    if (state.dateStart && String(item.data_foco || "") < state.dateStart) {
-      return false;
-    }
-    if (state.dateEnd && String(item.data_foco || "") > state.dateEnd) {
+    if (state.selectedDate && String(item.data_foco || "") !== state.selectedDate) {
       return false;
     }
     if (q) {
@@ -705,25 +869,29 @@ els.searchInput.addEventListener("input", (e) => {
   renderList();
 });
 
-els.dateStart.addEventListener("change", (e) => {
-  state.dateStart = e.target.value;
-  renderList();
+els.calPrev.addEventListener("click", () => {
+  if (state.calendarMonth === 0) {
+    state.calendarMonth = 11;
+    state.calendarYear -= 1;
+  } else {
+    state.calendarMonth -= 1;
+  }
+  renderCalendar();
 });
 
-els.dateEnd.addEventListener("change", (e) => {
-  state.dateEnd = e.target.value;
-  renderList();
+els.calNext.addEventListener("click", () => {
+  if (state.calendarMonth === 11) {
+    state.calendarMonth = 0;
+    state.calendarYear += 1;
+  } else {
+    state.calendarMonth += 1;
+  }
+  renderCalendar();
 });
 
-els.btnClearFilters.addEventListener("click", () => {
-  state.searchQuery = "";
-  state.dateStart = "";
-  state.dateEnd = "";
-  state.statusFilter = "todos";
-  els.searchInput.value = "";
-  els.dateStart.value = "";
-  els.dateEnd.value = "";
-  els.tabButtons.forEach((b) => b.classList.toggle("active", b.dataset.filter === "todos"));
+els.btnClearDate.addEventListener("click", () => {
+  state.selectedDate = null;
+  renderCalendar();
   renderList();
 });
 
