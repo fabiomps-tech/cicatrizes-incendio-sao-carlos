@@ -21,6 +21,7 @@ const state = {
   selectedDate: null,
   calendarYear: nowDate.getFullYear(),
   calendarMonth: nowDate.getMonth(),
+  scarOpacity: 0.78,
   demoMode: false,
 };
 
@@ -106,6 +107,8 @@ L.control
 const legendControl = L.control({ position: "bottomleft" });
 legendControl.onAdd = () => {
   const div = L.DomUtil.create("div", "map-legend");
+  L.DomEvent.disableClickPropagation(div);
+  L.DomEvent.disableScrollPropagation(div);
   div.innerHTML = `
     <div class="legend-title">Severidade (dNBR)</div>
     <div class="legend-row">
@@ -128,7 +131,25 @@ legendControl.onAdd = () => {
       <span class="legend-swatch-pending"></span>
       <span>Foco pendente de satélite</span>
     </div>
+    <div class="legend-opacity">
+      <label for="scar-opacity">Opacidade</label>
+      <input type="range" id="scar-opacity" min="0.2" max="1" step="0.05" value="${state.scarOpacity}" />
+    </div>
   `;
+  const opacityInput = div.querySelector("#scar-opacity");
+  if (opacityInput) {
+    opacityInput.addEventListener("input", (e) => {
+      state.scarOpacity = Number(e.target.value);
+      for (const [id, layer] of state.scarLayers.entries()) {
+        const scarObj = state.cicatrizes.find((c) => c.id_evento === id);
+        if (!scarObj) continue;
+        const isSel = state.selectedId === id;
+        layer.eachLayer((sub) => {
+          sub.setStyle(getFeatureStyle(sub.feature, scarObj, isSel));
+        });
+      }
+    });
+  }
   return div;
 };
 legendControl.addTo(map);
@@ -194,11 +215,13 @@ function getFeatureStyle(feature, scar, isSelected = false) {
   const props = (feature && feature.properties) || {};
   const palette = scarColorBySeverity(scar.dnbr_medio, props.classe_severidade);
   return {
-    color: isSelected ? "#f8fafc" : palette.color,
+    color: palette.color,
     fillColor: palette.fillColor,
-    weight: isSelected ? 2.5 : 1.5,
-    opacity: 0.95,
-    fillOpacity: isSelected ? 0.72 : 0.56,
+    weight: isSelected ? 0.8 : 0.3,
+    opacity: isSelected ? 0.75 : 0.35,
+    fillOpacity: isSelected
+      ? Math.min(0.95, state.scarOpacity + 0.12)
+      : state.scarOpacity,
   };
 }
 
@@ -289,7 +312,7 @@ function createDemoCatalog() {
 
 async function fetchCatalog() {
   try {
-    const response = await fetch("data/catalogo.json", { cache: "no-store" });
+    const response = await fetch(`data/catalogo.json?t=${Date.now()}`, { cache: "no-store" });
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`);
     }
@@ -554,10 +577,11 @@ function renderCalendar() {
 }
 
 async function preloadScarGeoJsons(cicatrizes) {
+  const versionTag = encodeURIComponent(state.catalogo?.atualizado_em || Date.now());
   const tasks = cicatrizes.map(async (item) => {
     if (!item.geojson_path || state.geoJsonCache.has(item.id_evento)) return;
     try {
-      const resp = await fetch(item.geojson_path, { cache: "no-store" });
+      const resp = await fetch(`${item.geojson_path}?v=${versionTag}`, { cache: "no-store" });
       if (!resp.ok) return;
       const geojson = await resp.json();
       state.geoJsonCache.set(item.id_evento, geojson);
@@ -600,7 +624,10 @@ function renderMapLayers() {
     layer.on("mouseover", () => {
       if (state.selectedId !== scar.id_evento) {
         layer.eachLayer((sub) => {
-          sub.setStyle({ weight: 2.5, fillOpacity: 0.72 });
+          sub.setStyle({
+            weight: 0.8,
+            fillOpacity: Math.min(0.95, state.scarOpacity + 0.12),
+          });
         });
       }
     });
@@ -767,9 +794,10 @@ function selectEvent(eventId, shouldZoom = true) {
       if (bounds && bounds.isValid()) {
         map.fitBounds(bounds.pad(0.35), { maxZoom: 15 });
       }
-    }
-    if (layer) {
-      layer.openPopup();
+      const subLayers = layer.getLayers();
+      if (subLayers.length > 0) {
+        subLayers[subLayers.length - 1].openPopup();
+      }
     }
     showDetails(scar, "cicatriz");
     renderList();

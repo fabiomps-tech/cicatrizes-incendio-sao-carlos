@@ -894,6 +894,26 @@ body {
   margin: 0 2px;
 }
 
+.legend-opacity {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend-opacity label {
+  font-size: 0.71rem;
+  color: var(--text-secondary);
+}
+
+.legend-opacity input[type="range"] {
+  width: 90px;
+  accent-color: var(--accent-fire);
+  cursor: pointer;
+}
+
 /* Responsividade */
 @media (max-width: 960px) {
   .app-shell {
