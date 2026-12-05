@@ -1,0 +1,164 @@
+{
+  "type": "FeatureCollection",
+  "name": "SC-20180504-001",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id_evento": "SC-20180504-001",
+        "data_foco": "2018-05-04",
+        "data_imagem_pos": "2018-05-05",
+        "area_ha": 0.52,
+        "dnbr_medio": 0.4114,
+        "dnbr_max": 0.5262,
+        "ndvi_pre_medio": 0.677,
+        "nbr_pos_medio": 0.019,
+        "nir_pos_medio": 0.1179,
+        "severidade": "Moderada-Baixa",
+        "num_poligonos": 1,
+        "nuvens_pos_pct": 0.0,
+        "limiar_dnbr": 0.2,
+        "colecao_sentinel": "S2_SR_HARMONIZED (L2A)",
+        "satelite_foco": "INPE/NPP-375D",
+        "municipio": "São Carlos",
+        "uf": "SP",
+        "cod_ibge": 3548906,
+        "classe_severidade": 2,
+        "severidade_classe": "Moderada-Baixa",
+        "faixa_dnbr": "0.27 a 0.44",
+        "area_classe_ha": 0.3,
+        "pct_area_cicatriz": 57.7
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -47.76647792860096,
+              -22.005849852019093
+            ],
+            [
+              -47.76647792860096,
+              -22.00602951507592
+            ],
+            [
+              -47.76665759165779,
+              -22.00602951507592
+            ],
+            [
+              -47.76665759165779,
+              -22.006209178132742
+            ],
+            [
+              -47.76647792860096,
+              -22.006209178132742
+            ],
+            [
+              -47.76647792860096,
+              -22.006388841189565
+            ],
+            [
+              -47.76611860248732,
+              -22.006388841189565
+            ],
+            [
+              -47.76611860248732,
+              -22.006209178132742
+            ],
+            [
+              -47.76593893943049,
+              -22.006209178132742
+            ],
+            [
+              -47.76593893943049,
+              -22.00602951507592
+            ],
+            [
+              -47.76611860248732,
+              -22.00602951507592
+            ],
+            [
+              -47.76611860248732,
+              -22.005849852019093
+            ],
+            [
+              -47.76647792860096,
+              -22.005849852019093
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id_evento": "SC-20180504-001",
+        "data_foco": "2018-05-04",
+        "data_imagem_pos": "2018-05-05",
+        "area_ha": 0.52,
+        "dnbr_medio": 0.4114,
+        "dnbr_max": 0.5262,
+        "ndvi_pre_medio": 0.677,
+        "nbr_pos_medio": 0.019,
+        "nir_pos_medio": 0.1179,
+        "severidade": "Moderada-Baixa",
+        "num_poligonos": 1,
+        "nuvens_pos_pct": 0.0,
+        "limiar_dnbr": 0.2,
+        "colecao_sentinel": "S2_SR_HARMONIZED (L2A)",
+        "satelite_foco": "INPE/NPP-375D",
+        "municipio": "São Carlos",
+        "uf": "SP",
+        "cod_ibge": 3548906,
+        "classe_severidade": 3,
+        "severidade_classe": "Moderada-Alta",
+        "faixa_dnbr": "0.44 a 0.66",
+        "area_classe_ha": 0.22,
+        "pct_area_cicatriz": 42.3
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -47.76665759165779,
+              -22.006209178132742
+            ],
+            [
+              -47.76665759165779,
+              -22.006748167303215
+            ],
+            [
+              -47.76629826554414,
+              -22.006748167303215
+            ],
+            [
+              -47.76629826554414,
+              -22.00656850424639
+            ],
+            [
+              -47.76611860248732,
+              -22.00656850424639
+            ],
+            [
+              -47.76611860248732,
+              -22.006388841189565
+            ],
+            [
+              -47.76647792860096,
+              -22.006388841189565
+            ],
+            [
+              -47.76647792860096,
+              -22.006209178132742
+            ],
+            [
+              -47.76665759165779,
+              -22.006209178132742
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
