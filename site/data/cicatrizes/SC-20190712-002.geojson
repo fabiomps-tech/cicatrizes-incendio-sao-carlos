@@ -1,0 +1,85 @@
+{
+  "type": "FeatureCollection",
+  "name": "SC-20190712-002",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id_evento": "SC-20190712-002",
+        "data_foco": "2019-07-12",
+        "data_imagem_pos": "2019-07-14",
+        "area_ha": 0.7,
+        "dnbr_medio": 0.4932,
+        "dnbr_max": 0.6345,
+        "ndvi_pre_medio": 0.4693,
+        "nbr_pos_medio": -0.291,
+        "nir_pos_medio": 0.0814,
+        "severidade": "Moderada-Alta",
+        "num_poligonos": 1,
+        "nuvens_pos_pct": 0.0,
+        "limiar_dnbr": 0.2,
+        "colecao_sentinel": "S2_SR_HARMONIZED (L2A)",
+        "satelite_foco": "INPE/NOAA-20",
+        "municipio": "São Carlos",
+        "uf": "SP",
+        "cod_ibge": 3548906,
+        "classe_severidade": 3,
+        "severidade_classe": "Moderada-Alta",
+        "faixa_dnbr": "0.44 a 0.66",
+        "area_classe_ha": 0.7,
+        "pct_area_cicatriz": 100.0
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -47.877869023831785,
+              -22.098915315453876
+            ],
+            [
+              -47.877869023831785,
+              -22.09963396768117
+            ],
+            [
+              -47.87768936077496,
+              -22.09963396768117
+            ],
+            [
+              -47.87768936077496,
+              -22.099813630737994
+            ],
+            [
+              -47.87697070854767,
+              -22.099813630737994
+            ],
+            [
+              -47.87697070854767,
+              -22.099274641567526
+            ],
+            [
+              -47.87733003466131,
+              -22.099274641567526
+            ],
+            [
+              -47.87733003466131,
+              -22.0990949785107
+            ],
+            [
+              -47.87750969771814,
+              -22.0990949785107
+            ],
+            [
+              -47.87750969771814,
+              -22.098915315453876
+            ],
+            [
+              -47.877869023831785,
+              -22.098915315453876
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
