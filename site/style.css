@@ -1139,6 +1139,11 @@ body {
 }
 
 /* Customização escura dos controles Leaflet */
+.leaflet-top,
+.leaflet-bottom {
+  z-index: 860 !important;
+}
+
 .leaflet-bar {
   border: 1px solid var(--border-strong) !important;
   border-radius: 10px !important;
@@ -1580,9 +1585,9 @@ body {
     right: 10px;
     bottom: 68px;
     width: auto;
-    max-height: 45%;
+    max-height: 41%;
     z-index: 960;
-    padding: 11px 12px;
+    padding: 10px 12px;
   }
 
   .demo-banner {

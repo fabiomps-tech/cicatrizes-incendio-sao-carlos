@@ -231,6 +231,21 @@ legendControl.onAdd = () => {
 };
 legendControl.addTo(map);
 
+function getMapFitOptions(maxZoom = 15) {
+  if (isMobileViewport()) {
+    return {
+      paddingTopLeft: [18, 130],
+      paddingBottomRight: [18, 355],
+      maxZoom,
+    };
+  }
+  return {
+    paddingTopLeft: [24, 56],
+    paddingBottomRight: [370, 32],
+    maxZoom,
+  };
+}
+
 function fitMapToVisibleLayers() {
   const bounds = L.latLngBounds([]);
   scarsLayerGroup.eachLayer((layer) => {
@@ -245,7 +260,7 @@ function fitMapToVisibleLayers() {
     }
   });
   if (bounds.isValid()) {
-    map.fitBounds(bounds.pad(0.18), { maxZoom: 14 });
+    map.fitBounds(bounds.pad(0.15), getMapFitOptions(14));
   } else {
     map.setView(SAO_CARLOS_CENTER, DEFAULT_ZOOM);
   }
@@ -817,7 +832,7 @@ function renderCalendar() {
               }
             }
             if (bounds.isValid()) {
-              map.fitBounds(bounds.pad(0.3), { maxZoom: 15 });
+              map.fitBounds(bounds.pad(0.25), getMapFitOptions(15));
             }
           }
         }
@@ -916,6 +931,11 @@ function renderMapLayers() {
           Área total: <strong>${escapeHtml(formatNumberBr(scar.area_ha, 2))} ha</strong><br/>
           dNBR médio: ${escapeHtml(formatNumberBr(scar.dnbr_medio, 3))} (${escapeHtml(scar.severidade || "—")})${zonaHtml}
         `);
+        subLayer.on("click", () => {
+          if (isMobileViewport()) {
+            setTimeout(() => subLayer.closePopup(), 0);
+          }
+        });
       },
     });
 
@@ -1199,11 +1219,15 @@ function selectEvent(eventId, shouldZoom = true) {
     if (layer && shouldZoom) {
       const bounds = layer.getBounds();
       if (bounds && bounds.isValid()) {
-        map.fitBounds(bounds.pad(0.35), { maxZoom: 15 });
+        map.fitBounds(bounds.pad(0.25), getMapFitOptions(15));
       }
-      const subLayers = layer.getLayers();
-      if (subLayers.length > 0) {
-        subLayers[subLayers.length - 1].openPopup();
+      if (!isMobileViewport()) {
+        const subLayers = layer.getLayers();
+        if (subLayers.length > 0) {
+          subLayers[subLayers.length - 1].openPopup();
+        }
+      } else {
+        map.closePopup();
       }
     }
     showDetails(scar, "cicatriz");
@@ -1217,8 +1241,10 @@ function selectEvent(eventId, shouldZoom = true) {
     if (marker && shouldZoom) {
       map.setView(marker.getLatLng(), 14);
     }
-    if (marker) {
+    if (marker && !isMobileViewport()) {
       marker.openPopup();
+    } else if (isMobileViewport()) {
+      map.closePopup();
     }
     showDetails(pend, "pendente");
     renderList();
