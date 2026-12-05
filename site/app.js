@@ -15,6 +15,7 @@ const state = {
   geoJsonCache: new Map(),
   scarLayers: new Map(),
   pendingMarkers: new Map(),
+  boundaryLayer: null,
   selectedId: null,
   statusFilter: "todos",
   searchQuery: "",
@@ -109,6 +110,7 @@ const cartoDark = L.tileLayer(
 
 esriSatellite.addTo(map);
 
+const boundaryLayerGroup = L.layerGroup().addTo(map);
 const scarsLayerGroup = L.layerGroup().addTo(map);
 const pendingLayerGroup = L.layerGroup().addTo(map);
 
@@ -120,6 +122,7 @@ L.control
       "Escuro (CartoDB)": cartoDark,
     },
     {
+      "Perímetro Municipal (IBGE)": boundaryLayerGroup,
       "Cicatrizes de Queimada (dNBR)": scarsLayerGroup,
       "Focos Aguardando Satélite": pendingLayerGroup,
     },
@@ -194,6 +197,10 @@ legendControl.onAdd = () => {
         <span class="legend-swatch-pending"></span>
         <span>Foco pendente de satélite</span>
       </div>
+      <div class="legend-row">
+        <span class="legend-swatch-boundary"></span>
+        <span>Perímetro de São Carlos (IBGE)</span>
+      </div>
       <div class="legend-opacity">
         <label for="scar-opacity">Opacidade</label>
         <input type="range" id="scar-opacity" min="0.2" max="1" step="0.05" value="${state.scarOpacity}" />
@@ -246,7 +253,58 @@ function getMapFitOptions(maxZoom = 15) {
   };
 }
 
+async function loadMunicipalityBoundary() {
+  try {
+    const resp = await fetch("data/perimetro_sao_carlos.geojson?v=20261205-1", {
+      cache: "no-store",
+    });
+    if (!resp.ok) return;
+    const geojson = await resp.json();
+
+    const haloLayer = L.geoJSON(geojson, {
+      interactive: false,
+      style: {
+        color: "#090d16",
+        weight: 4,
+        opacity: 0.55,
+        fill: false,
+      },
+    });
+    const contourLayer = L.geoJSON(geojson, {
+      interactive: false,
+      style: {
+        color: "#38bdf8",
+        weight: 2.2,
+        opacity: 0.9,
+        dashArray: "6 5",
+        fill: false,
+      },
+    });
+
+    boundaryLayerGroup.clearLayers();
+    haloLayer.addTo(boundaryLayerGroup);
+    contourLayer.addTo(boundaryLayerGroup);
+    state.boundaryLayer = contourLayer;
+    if (!state.selectedId && !state.selectedDate && state.selectedYear === "todos") {
+      const b = contourLayer.getBounds();
+      if (b && b.isValid()) {
+        map.fitBounds(b.pad(0.06), { maxZoom: 12 });
+      }
+    }
+  } catch (err) {
+    console.warn("Não foi possível carregar o perímetro municipal:", err);
+  }
+}
+
 function fitMapToVisibleLayers() {
+  if (state.selectedYear === "todos" && !state.selectedDate && state.boundaryLayer) {
+    const b = state.boundaryLayer.getBounds();
+    if (b && b.isValid()) {
+      map.fitBounds(b.pad(0.08), getMapFitOptions(13));
+      return;
+    }
+  }
+
   const bounds = L.latLngBounds([]);
   scarsLayerGroup.eachLayer((layer) => {
     if (typeof layer.getBounds === "function") {
@@ -681,13 +739,33 @@ function getMostRecentEventDate(yearFilter = "todos") {
   return allDates[0];
 }
 
-function renderCalendarJumpSelect(byDate) {
+function getActiveFireMonths(yearFilter = state.selectedYear) {
+  const months = new Set();
+  const addDate = (iso) => {
+    if (!iso || iso.length < 7) return;
+    if (yearFilter !== "todos" && !String(iso).startsWith(`${yearFilter}-`)) return;
+    months.add(String(iso).slice(0, 7));
+  };
+  for (const s of state.cicatrizes) addDate(s.data_foco);
+  for (const p of state.pendentes) addDate(p.data_foco);
+  return Array.from(months).sort((a, b) => a.localeCompare(b));
+}
+
+function renderCalendarJumpSelect(byDate, activeMonths) {
   const select = els.calJumpSelect;
   if (!select) return;
 
+  if (!activeMonths || activeMonths.length === 0) {
+    select.classList.add("hidden");
+    select.innerHTML = "";
+    return;
+  }
+
+  const activeSet = new Set(activeMonths);
   const monthMap = new Map();
   for (const [iso, entry] of byDate.entries()) {
     const ym = iso.slice(0, 7);
+    if (!activeSet.has(ym)) continue;
     if (!monthMap.has(ym)) {
       monthMap.set(ym, { days: 0, scars: 0, pendentes: 0, area: 0 });
     }
@@ -698,28 +776,15 @@ function renderCalendarJumpSelect(byDate) {
     stats.area += entry.scars.reduce((acc, s) => acc + Number(s.area_ha || 0), 0);
   }
 
-  const monthsSorted = Array.from(monthMap.keys()).sort((a, b) => b.localeCompare(a));
-  if (monthsSorted.length === 0) {
-    select.classList.add("hidden");
-    select.innerHTML = "";
-    return;
-  }
-
+  const monthsSorted = Array.from(activeSet).sort((a, b) => b.localeCompare(a));
   select.classList.remove("hidden");
   select.innerHTML = "";
 
   const currentYm = `${state.calendarYear}-${String(state.calendarMonth + 1).padStart(2, "0")}`;
-  if (!monthMap.has(currentYm)) {
-    const placeholder = document.createElement("option");
-    placeholder.value = "";
-    placeholder.textContent = `Meses com registros (${monthsSorted.length})...`;
-    placeholder.selected = true;
-    select.appendChild(placeholder);
-  }
 
   for (const ym of monthsSorted) {
     const [y, m] = ym.split("-").map(Number);
-    const stats = monthMap.get(ym);
+    const stats = monthMap.get(ym) || { days: 0, scars: 0, pendentes: 0, area: 0 };
     const opt = document.createElement("option");
     opt.value = ym;
     const labelParts = [`${MONTH_NAMES_PT[m - 1]} ${y}`];
@@ -738,13 +803,32 @@ function renderCalendarJumpSelect(byDate) {
 }
 
 function renderCalendar() {
+  const activeMonths = getActiveFireMonths(state.selectedYear);
+  let currentYm = `${state.calendarYear}-${String(state.calendarMonth + 1).padStart(2, "0")}`;
+
+  if (activeMonths.length > 0 && !activeMonths.includes(currentYm)) {
+    currentYm = activeMonths[activeMonths.length - 1];
+    const [snapY, snapM] = currentYm.split("-").map(Number);
+    state.calendarYear = snapY;
+    state.calendarMonth = snapM - 1;
+  }
+
   const year = state.calendarYear;
   const month = state.calendarMonth;
   els.calMonthLabel.textContent = `${MONTH_NAMES_PT[month]} ${year}`;
   els.btnClearDate.classList.toggle("hidden", !state.selectedDate);
 
+  const activeIdx = activeMonths.indexOf(currentYm);
+  if (activeMonths.length > 0) {
+    els.calPrev.disabled = activeIdx <= 0;
+    els.calNext.disabled = activeIdx < 0 || activeIdx >= activeMonths.length - 1;
+  } else {
+    els.calPrev.disabled = true;
+    els.calNext.disabled = true;
+  }
+
   const byDate = getEventsByDateMap();
-  renderCalendarJumpSelect(byDate);
+  renderCalendarJumpSelect(byDate, activeMonths);
   const firstWeekday = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
 
@@ -848,32 +932,14 @@ function renderCalendar() {
   els.calGrid.appendChild(fragment);
 
   els.calSummary.innerHTML = "";
-  if (fireDaysInMonth > 0) {
-    const label =
-      fireDaysInMonth === 1
-        ? "1 dia com incêndio neste mês"
-        : `${fireDaysInMonth} dias com incêndio neste mês`;
-    els.calSummary.textContent = label;
+  if (activeMonths.length === 0) {
+    els.calSummary.textContent = "Nenhum mês com foco registrado";
   } else {
-    const mostRecent = getMostRecentEventDate(state.selectedYear) || getMostRecentEventDate("todos");
-    if (mostRecent) {
-      const [ry, rm] = mostRecent.split("-").map(Number);
-      const span = document.createElement("span");
-      span.textContent = "Sem registros neste mês · ";
-      const jumpBtn = document.createElement("button");
-      jumpBtn.type = "button";
-      jumpBtn.className = "cal-jump-btn";
-      jumpBtn.textContent = `Ir para ${String(rm).padStart(2, "0")}/${ry}`;
-      jumpBtn.addEventListener("click", () => {
-        state.calendarYear = ry;
-        state.calendarMonth = rm - 1;
-        renderCalendar();
-      });
-      els.calSummary.appendChild(span);
-      els.calSummary.appendChild(jumpBtn);
-    } else {
-      els.calSummary.textContent = "Nenhum dia com foco registrado";
-    }
+    const dayLabel =
+      fireDaysInMonth === 1
+        ? "1 dia com incêndio"
+        : `${fireDaysInMonth} dias com incêndio`;
+    els.calSummary.textContent = `${dayLabel} · mês ${activeIdx + 1} de ${activeMonths.length}`;
   }
 }
 
@@ -1534,23 +1600,31 @@ window.addEventListener("resize", () => {
 });
 
 els.calPrev.addEventListener("click", () => {
-  if (state.calendarMonth === 0) {
-    state.calendarMonth = 11;
-    state.calendarYear -= 1;
-  } else {
-    state.calendarMonth -= 1;
+  const activeMonths = getActiveFireMonths(state.selectedYear);
+  const currentYm = `${state.calendarYear}-${String(state.calendarMonth + 1).padStart(2, "0")}`;
+  const idx = activeMonths.indexOf(currentYm);
+  if (idx > 0) {
+    const [y, m] = activeMonths[idx - 1].split("-").map(Number);
+    state.calendarYear = y;
+    state.calendarMonth = m - 1;
+    state.selectedDate = null;
+    renderCalendar();
+    renderList();
   }
-  renderCalendar();
 });
 
 els.calNext.addEventListener("click", () => {
-  if (state.calendarMonth === 11) {
-    state.calendarMonth = 0;
-    state.calendarYear += 1;
-  } else {
-    state.calendarMonth += 1;
+  const activeMonths = getActiveFireMonths(state.selectedYear);
+  const currentYm = `${state.calendarYear}-${String(state.calendarMonth + 1).padStart(2, "0")}`;
+  const idx = activeMonths.indexOf(currentYm);
+  if (idx >= 0 && idx < activeMonths.length - 1) {
+    const [y, m] = activeMonths[idx + 1].split("-").map(Number);
+    state.calendarYear = y;
+    state.calendarMonth = m - 1;
+    state.selectedDate = null;
+    renderCalendar();
+    renderList();
   }
-  renderCalendar();
 });
 
 els.btnClearDate.addEventListener("click", () => {
@@ -1614,5 +1688,6 @@ els.btnExitDemo.addEventListener("click", () => {
   fetchCatalog();
 });
 
-// Carrega o catálogo inicial ao abrir a página
+// Carrega o perímetro oficial e o catálogo inicial ao abrir a página
+loadMunicipalityBoundary();
 fetchCatalog();
