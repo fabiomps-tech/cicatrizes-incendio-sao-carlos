@@ -62,7 +62,9 @@ CATALOG_PATH = ROOT_DIR / "site" / "data" / "catalogo.json"
 SCARS_DIR = ROOT_DIR / "site" / "data" / "cicatrizes"
 
 S2_COLLECTION = "COPERNICUS/S2_SR_HARMONIZED"
+S2_TOA_COLLECTION = "COPERNICUS/S2_HARMONIZED"
 CS_PLUS_COLLECTION = "GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED"
+SENTINEL2_MIN_DATE = date(2015, 7, 1)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -177,45 +179,55 @@ def init_gee() -> None:
         ee.Initialize()
 
 
-def build_clear_mask(img: Any) -> Any:
+def build_clear_mask(img: Any, is_toa: bool = False) -> Any:
     """
     Constrói máscara binária de pixel limpo (1 = limpo, 0 = nuvem/sombra/inválido).
 
-    Usa Cloud Score+ (`cs_cdf >= 0.60`) como fonte principal e faz fallback para
-    a banda `SCL` quando `cs_cdf` não estiver disponível.
-    Observação: a classe `SCL == 2` (feições escuras) é mantida como válida, pois
-    cicatrizes recentes de carvão/queimada frequentemente recebem classe 2 no SCL.
+    Usa Cloud Score+ (`cs_cdf >= 0.60`) como fonte principal e faz fallback
+    pixel a pixel para `SCL` (no L2A) ou `QA60` (no L1C TOA) quando `cs_cdf`
+    não estiver disponível.
+    Observação: no L2A, a classe `SCL == 2` (feições escuras) é mantida como
+    válida, pois cicatrizes recentes de carvão frequentemente recebem classe 2.
     """
     cs_cdf = img.select("cs_cdf")
     has_cs = cs_cdf.unmask(-1).gte(0)
     cs_clear = cs_cdf.unmask(-1).gte(0.60)
 
-    scl = img.select("SCL")
-    # Exclui: 0 (sem dado), 1 (saturado/defeituoso), 3 (sombra de nuvem),
-    # 8 (nuvem média), 9 (nuvem alta), 10 (cirrus fino)
-    scl_clear = (
-        scl.neq(0)
-        .And(scl.neq(1))
-        .And(scl.neq(3))
-        .And(scl.neq(8))
-        .And(scl.neq(9))
-        .And(scl.neq(10))
-    )
+    if is_toa:
+        qa60 = img.select("QA60")
+        fallback_clear = qa60.bitwiseAnd(1 << 10).eq(0).And(qa60.bitwiseAnd(1 << 11).eq(0))
+    else:
+        scl = img.select("SCL")
+        # Exclui: 0 (sem dado), 1 (saturado/defeituoso), 3 (sombra de nuvem),
+        # 8 (nuvem média), 9 (nuvem alta), 10 (cirrus fino)
+        fallback_clear = (
+            scl.neq(0)
+            .And(scl.neq(1))
+            .And(scl.neq(3))
+            .And(scl.neq(8))
+            .And(scl.neq(9))
+            .And(scl.neq(10))
+        )
 
     valid_bands = img.select("B8").mask().And(img.select("B12").mask())
-    clear_pixel = scl_clear.where(has_cs, cs_clear)
+    clear_pixel = fallback_clear.where(has_cs, cs_clear)
     return clear_pixel.And(valid_bands).rename("clear")
 
 
-def apply_clear_mask(img: Any) -> Any:
+def apply_clear_mask(img: Any, is_toa: bool = False) -> Any:
     """Aplica a máscara de pixel limpo sobre uma imagem Sentinel-2."""
-    return img.updateMask(build_clear_mask(img))
+    return img.updateMask(build_clear_mask(img, is_toa=is_toa))
 
 
-def get_linked_s2_collection(aoi: Any, start_date: str, end_date_excl: str) -> Any:
-    """Retorna a coleção Sentinel-2 SR Harmonized vinculada ao Cloud Score+."""
+def get_linked_s2_collection(
+    aoi: Any,
+    start_date: str,
+    end_date_excl: str,
+    collection_id: str = S2_COLLECTION,
+) -> Any:
+    """Retorna a coleção Sentinel-2 (L2A ou L1C) vinculada ao Cloud Score+."""
     s2 = (
-        ee.ImageCollection(S2_COLLECTION)
+        ee.ImageCollection(collection_id)
         .filterBounds(aoi)
         .filterDate(start_date, end_date_excl)
     )
@@ -244,6 +256,8 @@ def select_first_clean_post_image(
     data_foco: date,
     post_days: int,
     max_cloud_pct: float,
+    collection_id: str = S2_COLLECTION,
+    is_toa: bool = False,
 ) -> tuple[Any | None, str | None, float | None]:
     """
     Procura a primeira data pós-fogo entre D+1 e D+post_days com < max_cloud_pct de nuvens
@@ -255,11 +269,12 @@ def select_first_clean_post_image(
     post_start = (data_foco + timedelta(days=1)).isoformat()
     post_end_excl = (data_foco + timedelta(days=post_days + 1)).isoformat()
 
-    post_col = get_linked_s2_collection(aoi, post_start, post_end_excl)
+    post_col = get_linked_s2_collection(aoi, post_start, post_end_excl, collection_id=collection_id)
     candidate_dates = list_unique_dates(post_col)
     if not candidate_dates:
         logger.info(
-            "Nenhuma cena Sentinel-2 encontrada na janela pós-fogo (%s a %s).",
+            "Nenhuma cena %s encontrada na janela pós-fogo (%s a %s).",
+            "L1C" if is_toa else "Sentinel-2 L2A",
             post_start,
             (data_foco + timedelta(days=post_days)).isoformat(),
         )
@@ -277,7 +292,7 @@ def select_first_clean_post_image(
         daily_col = post_col.filterDate(cand_start, cand_end_excl)
 
         # Cobertura limpa diária no buffer (unindo tiles da mesma data)
-        clear_mosaic = daily_col.map(build_clear_mask).max().unmask(0)
+        clear_mosaic = daily_col.map(lambda im: build_clear_mask(im, is_toa=is_toa)).max().unmask(0)
         stats = clear_mosaic.reduceRegion(
             reducer=ee.Reducer.mean(),
             geometry=aoi,
@@ -295,7 +310,7 @@ def select_first_clean_post_image(
         )
 
         if cloud_pct < max_cloud_pct:
-            post_img = daily_col.map(apply_clear_mask).median()
+            post_img = daily_col.map(lambda im: apply_clear_mask(im, is_toa=is_toa)).median()
             return post_img, cand_date_str, cloud_pct
 
     return None, None, None
@@ -387,6 +402,21 @@ def process_single_event(
     `observacao`).
     """
     data_foco = date.fromisoformat(data_foco_str)
+    if data_foco < SENTINEL2_MIN_DATE:
+        obs = "Anterior ao início operacional do Sentinel-2 (jul/2015)."
+        logger.info("%s: %s", id_evento, obs)
+        return {
+            "status": "expirado",
+            "data_imagem_pos": None,
+            "area_ha": None,
+            "dnbr_medio": None,
+            "dnbr_max": None,
+            "severidade": None,
+            "nuvens_pos_pct": None,
+            "geojson_path": None,
+            "observacao": obs,
+        }
+
     focus_point = ee.Geometry.Point([lon, lat])
     aoi = focus_point.buffer(buffer_m)
 
@@ -399,21 +429,73 @@ def process_single_event(
         buffer_m,
     )
 
-    # 1. Buscar primeira imagem limpa pós-fogo (D+1 a D+20)
+    # 1. Buscar imagem pós-fogo (D+1 a D+20) e mosaico pré-fogo em L2A; se ausente
+    #    (anos iniciais 2015–2018 no Brasil), fazer fallback automático para L1C (S2_HARMONIZED)
+    used_toa = False
     post_img, post_date_str, cloud_pct = select_first_clean_post_image(
         aoi=aoi,
         data_foco=data_foco,
         post_days=post_days,
         max_cloud_pct=max_cloud_pct,
+        collection_id=S2_COLLECTION,
+        is_toa=False,
     )
 
-    if post_img is None or post_date_str is None:
-        days_since = (utc_today() - data_foco).days
-        if days_since > expire_days:
-            obs = (
-                f"Expirado após {days_since} dias sem imagem Sentinel-2 limpa "
-                f"(< {max_cloud_pct:.0f}% nuvens) na janela D+1..D+{post_days}."
+    pre_start = (data_foco - timedelta(days=pre_days)).isoformat()
+    pre_end_excl = data_foco.isoformat()
+    pre_col = None
+    pre_count = 0
+
+    if post_img is not None:
+        pre_col = get_linked_s2_collection(aoi, pre_start, pre_end_excl, collection_id=S2_COLLECTION)
+        pre_count = int(pre_col.size().getInfo() or 0)
+
+    if post_img is None or pre_count == 0:
+        logger.info(
+            "%s: cobertura L2A insuficiente; tentando fallback L1C (%s + Cloud Score+)...",
+            id_evento,
+            S2_TOA_COLLECTION,
+        )
+        toa_post_img, toa_post_date, toa_cloud_pct = select_first_clean_post_image(
+            aoi=aoi,
+            data_foco=data_foco,
+            post_days=post_days,
+            max_cloud_pct=max_cloud_pct,
+            collection_id=S2_TOA_COLLECTION,
+            is_toa=True,
+        )
+        if toa_post_img is not None:
+            toa_pre_col = get_linked_s2_collection(
+                aoi, pre_start, pre_end_excl, collection_id=S2_TOA_COLLECTION
             )
+            toa_pre_count = int(toa_pre_col.size().getInfo() or 0)
+            if toa_pre_count == 0:
+                wide_pre_start = (data_foco - timedelta(days=max(pre_days, 45))).isoformat()
+                toa_pre_col = get_linked_s2_collection(
+                    aoi, wide_pre_start, pre_end_excl, collection_id=S2_TOA_COLLECTION
+                )
+                toa_pre_count = int(toa_pre_col.size().getInfo() or 0)
+                if toa_pre_count > 0:
+                    pre_start = wide_pre_start
+            if toa_pre_count > 0:
+                used_toa = True
+                post_img = toa_post_img
+                post_date_str = toa_post_date
+                cloud_pct = toa_cloud_pct
+                pre_col = toa_pre_col
+                pre_count = toa_pre_count
+            elif post_img is None:
+                post_img = None
+
+    if post_img is None or post_date_str is None or pre_col is None or pre_count == 0:
+        days_since = (utc_today() - data_foco).days
+        reason = (
+            f"sem imagem Sentinel-2 limpa (< {max_cloud_pct:.0f}% nuvens) na janela D+1..D+{post_days}"
+            if post_img is None
+            else f"sem imagem Sentinel-2 pré-fogo disponível entre {pre_start} e {pre_end_excl}"
+        )
+        if days_since > expire_days:
+            obs = f"Expirado após {days_since} dias ({reason})."
             logger.warning("%s: %s", id_evento, obs)
             return {
                 "status": "expirado",
@@ -422,36 +504,13 @@ def process_single_event(
                 "dnbr_medio": None,
                 "dnbr_max": None,
                 "severidade": None,
-                "nuvens_pos_pct": None,
+                "nuvens_pos_pct": cloud_pct,
                 "geojson_path": None,
                 "observacao": obs,
             }
 
-        obs = (
-            f"Ainda sem imagem Sentinel-2 com < {max_cloud_pct:.0f}% de nuvens "
-            f"entre D+1 e D+{post_days} ({days_since} dia(s) desde o foco)."
-        )
+        obs = f"Aguardando Sentinel-2: {reason} ({days_since} dia(s) desde o foco)."
         logger.info("%s: %s", id_evento, obs)
-        return {
-            "status": "pendente",
-            "data_imagem_pos": None,
-            "area_ha": None,
-            "dnbr_medio": None,
-            "dnbr_max": None,
-            "severidade": None,
-            "nuvens_pos_pct": None,
-            "geojson_path": None,
-            "observacao": obs,
-        }
-
-    # 2. Mosaico mediano limpo pré-fogo (D-30 a D-1)
-    pre_start = (data_foco - timedelta(days=pre_days)).isoformat()
-    pre_end_excl = data_foco.isoformat()
-    pre_col = get_linked_s2_collection(aoi, pre_start, pre_end_excl)
-    pre_count = int(pre_col.size().getInfo() or 0)
-    if pre_count == 0:
-        obs = f"Nenhuma imagem Sentinel-2 pré-fogo encontrada entre {pre_start} e {pre_end_excl}."
-        logger.warning("%s: %s", id_evento, obs)
         return {
             "status": "pendente",
             "data_imagem_pos": None,
@@ -464,12 +523,14 @@ def process_single_event(
             "observacao": obs,
         }
 
+    colecao_label = "S2_HARMONIZED (L1C)" if used_toa else "S2_SR_HARMONIZED (L2A)"
     logger.info(
-        "Mosaico pré-fogo (%s a D-1): %d cena(s) Sentinel-2 encontrada(s).",
+        "Mosaico pré-fogo (%s a D-1) [%s]: %d cena(s) encontrada(s).",
         pre_start,
+        colecao_label,
         pre_count,
     )
-    pre_img = pre_col.map(apply_clear_mask).median()
+    pre_img = pre_col.map(lambda im: apply_clear_mask(im, is_toa=used_toa)).median()
 
     # 3. Cálculo espectral anti-falso positivo (dNBR + NDVI pré-fogo + escurecimento NIR + máscara de água)
     nbr_pre = pre_img.normalizedDifference(["B8", "B12"]).rename("NBR")
@@ -484,9 +545,10 @@ def process_single_event(
     ndwi_pos = post_img.normalizedDifference(["B3", "B8"]).rename("NDWI_pos")
     not_water = ndwi_pre.lt(0.10).And(ndwi_pos.lt(0.10))
 
-    # Em S2_SR_HARMONIZED a reflectância é escalada por 10000
+    # Reflectância escalada por 10000; em L1C TOA compensa-se leve espalhamento atmosférico no NIR
     b8_pre_refl = pre_img.select("B8").divide(10000.0).rename("NIR_pre")
     b8_pos_refl = post_img.select("B8").divide(10000.0).rename("NIR_pos")
+    effective_max_nir_pos = (max_nir_pos + 0.02) if used_toa else max_nir_pos
 
     # 4. Máscara combinada: dNBR + vegetação pré-fogo + queda de NDVI + NBR pós baixo + escurecimento NIR + sem água
     scar_binary = (
@@ -494,7 +556,7 @@ def process_single_event(
         .And(ndvi_pre.gt(min_ndvi_pre))
         .And(dndvi.gt(0.05))
         .And(nbr_pos.lt(max_nbr_pos))
-        .And(b8_pos_refl.lt(max_nir_pos))
+        .And(b8_pos_refl.lt(effective_max_nir_pos))
         .And(b8_pos_refl.lt(b8_pre_refl.multiply(0.90)))
         .And(not_water)
         .unmask(0)
@@ -542,7 +604,7 @@ def process_single_event(
                 f"Imagem limpa de {post_date_str} ({cloud_pct:.1f}% nuvens) analisada, "
                 f"mas nenhuma cicatriz >= {min_area_ha:.2f} ha passou nos filtros espectrais "
                 f"(dNBR>{dnbr_threshold:.2f}, NDVI_pre>{min_ndvi_pre:.2f}, "
-                f"NBR_pos<{max_nbr_pos:.2f}, NIR_pos<{max_nir_pos:.2f})."
+                f"NBR_pos<{max_nbr_pos:.2f}, NIR_pos<{effective_max_nir_pos:.2f} [{colecao_label}])."
             )
         logger.info("%s: %s", id_evento, obs)
         return {
@@ -662,6 +724,7 @@ def process_single_event(
         "num_poligonos": num_poligonos,
         "nuvens_pos_pct": cloud_pct,
         "limiar_dnbr": dnbr_threshold,
+        "colecao_sentinel": colecao_label,
         "satelite_foco": satelite_foco,
         "municipio": municipio,
         "uf": uf,
@@ -718,7 +781,7 @@ def process_single_event(
     save_json(target_geojson, feature_collection)
 
     logger.info(
-        "Cicatriz vetorizada %s -> arquivo=%s | area=%.2f ha | dNBR_medio=%.4f (%s) | classes=%s | img=%s",
+        "Cicatriz vetorizada %s -> arquivo=%s | area=%.2f ha | dNBR_medio=%.4f (%s) | classes=%s | img=%s | col=%s",
         id_evento,
         target_geojson,
         area_ha,
@@ -726,6 +789,7 @@ def process_single_event(
         severidade,
         len(features),
         post_date_str,
+        colecao_label,
     )
 
     return {
@@ -740,7 +804,7 @@ def process_single_event(
         "num_poligonos": num_poligonos,
         "geojson_path": rel_geojson_path,
         "observacao": (
-            f"Cicatriz mapeada com imagem Sentinel-2 de {post_date_str} "
+            f"Cicatriz mapeada com {colecao_label} de {post_date_str} "
             f"({cloud_pct:.1f}% nuvens no buffer)."
         ),
     }
