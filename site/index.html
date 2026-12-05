@@ -2,11 +2,18 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Cicatrizes de Incêndio — São Carlos (SP)</title>
     <meta
       name="description"
-      content="Monitoramento automático de focos de calor (NASA FIRMS) e mapeamento de cicatrizes de queimada (Sentinel-2 / dNBR) em São Carlos - SP."
+      content="Monitoramento automático de focos de calor (NASA FIRMS + INPE BDQueimadas) e mapeamento de cicatrizes de queimada (Sentinel-2 / dNBR) em São Carlos - SP."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
     />
 
     <!-- Leaflet 1.9.4 via CDN -->
@@ -16,22 +23,27 @@
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
       crossorigin=""
     />
-    <link rel="stylesheet" href="style.css?v=20261204-3" />
+    <link rel="stylesheet" href="style.css?v=20261204-4" />
   </head>
   <body>
     <div class="app-shell">
-      <!-- Cabeçalho principal -->
+      <!-- Cabeçalho compacto -->
       <header class="topbar">
         <div class="topbar-brand">
-          <div class="brand-icon" aria-hidden="true">🔥</div>
-          <div>
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9.5" stroke-opacity="0.45" stroke-dasharray="3 3" />
+              <path d="M12.3 4.8c.4 2.4-1.3 3.7-1.9 5-.4.9-.2 2 .5 2.7.5-.7.9-1.5 1-2.3 1.7 1 2.8 2.8 2.8 4.8a4.7 4.7 0 0 1-9.4 0c0-2.5 1.8-4.7 3.7-6.3 1.1-.9 2.3-2 3.3-3.9Z" fill="currentColor" fill-opacity="0.22" />
+            </svg>
+          </div>
+          <div class="brand-text">
             <div class="brand-title-row">
-              <h1>Cicatrizes de Incêndio — São Carlos (SP)</h1>
-              <span class="badge-ibge" title="Código Municipal IBGE">IBGE 3548906</span>
-              <span id="demo-badge" class="badge-demo hidden">Exemplo Demonstrativo</span>
+              <h1>Cicatrizes de Incêndio</h1>
+              <span class="badge-ibge" title="Código Municipal IBGE 3548906">São Carlos · SP</span>
+              <span id="demo-badge" class="badge-demo hidden">Demo</span>
             </div>
             <p class="brand-subtitle">
-              Detecção automática NASA FIRMS + INPE BDQueimadas + Vetorização Sentinel-2 (dNBR &gt; 0,20)
+              IBGE 3548906 · NASA FIRMS + INPE BDQueimadas · Sentinel-2 dNBR &gt; 0,20
             </p>
           </div>
         </div>
@@ -40,66 +52,100 @@
           <span id="last-updated" class="last-updated">Atualizado em: —</span>
           <a
             href="metodologia.html"
-            class="btn btn-ghost"
+            class="btn btn-ghost btn-sm"
             title="Consultar metodologia científica, filtros e classificação de severidade"
           >
-            Metodologia
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+            </svg>
+            <span>Metodologia</span>
           </a>
           <button
             id="btn-download-csv"
-            class="btn btn-secondary"
+            class="btn btn-secondary btn-sm"
             type="button"
             title="Exportar todas as cicatrizes em CSV (compatível com QGIS e Excel)"
           >
-            Baixar Catálogo (CSV)
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" x2="12" y1="15" y2="3" />
+            </svg>
+            <span class="btn-label-desktop">Exportar CSV</span>
+            <span class="btn-label-mobile">CSV</span>
           </button>
         </div>
       </header>
 
-      <!-- KPIs -->
-      <section class="kpi-strip" aria-label="Indicadores principais">
-        <article class="kpi-card">
-          <span class="kpi-label">Cicatrizes Mapeadas</span>
-          <strong id="kpi-total-cicatrizes" class="kpi-value">0</strong>
-          <span class="kpi-hint">Vetorizadas em GeoJSON (EPSG:4326)</span>
-        </article>
-
-        <article class="kpi-card kpi-card-fire">
-          <span class="kpi-label">Área Total Queimada</span>
-          <strong id="kpi-area-total" class="kpi-value">0,00 ha</strong>
-          <span class="kpi-hint">Soma das áreas ≥ 0,5 ha no município</span>
-        </article>
-
-        <article class="kpi-card kpi-card-pending">
-          <span class="kpi-label">Aguardando Imagem Limpa</span>
-          <strong id="kpi-pendentes" class="kpi-value">0</strong>
-          <span class="kpi-hint">Focos pendentes de passagem Sentinel-2 (&lt; 20% nuvens)</span>
-        </article>
-      </section>
-
-      <!-- Área principal: Painel lateral + Mapa -->
+      <!-- Área principal: Painel lateral (Desktop) / Bottom Sheet (Mobile) + Mapa -->
       <main class="workspace">
-        <aside class="sidebar" aria-label="Filtros e lista de eventos">
-          <div class="filters-box">
-            <div class="search-row">
-              <label for="search-input" class="sr-only">Buscar evento</label>
-              <input
-                id="search-input"
-                type="search"
-                placeholder="Buscar por ID, satélite ou severidade..."
-                autocomplete="off"
-              />
+        <aside id="sidebar" class="sidebar" aria-label="Controles, calendário e eventos">
+          <!-- Cabeçalho do sheet no celular -->
+          <div class="mobile-sheet-header">
+            <div class="sheet-drag-handle" aria-hidden="true"></div>
+            <div class="sheet-title-row">
+              <span id="sheet-title">Calendário de Incêndios</span>
+              <button
+                id="btn-close-sheet"
+                class="btn-icon"
+                type="button"
+                aria-label="Fechar painel e voltar ao mapa"
+              >
+                ✕
+              </button>
             </div>
+          </div>
 
-            <div class="year-filter-row">
-              <label for="year-filter-select" class="sr-only">Filtrar por ano</label>
-              <select
-                id="year-filter-select"
-                class="year-filter-select"
-                aria-label="Filtrar por ano"
-              ></select>
-            </div>
+          <!-- KPIs compactos (Desktop) -->
+          <section class="sidebar-kpis" aria-label="Indicadores do filtro atual">
+            <article class="kpi-tile">
+              <span class="kpi-label">Cicatrizes</span>
+              <strong id="kpi-total-cicatrizes" class="kpi-value">0</strong>
+            </article>
+            <article class="kpi-tile kpi-tile-fire">
+              <span class="kpi-label">Área Queimada</span>
+              <strong id="kpi-area-total" class="kpi-value">0,00 ha</strong>
+            </article>
+            <article class="kpi-tile kpi-tile-high">
+              <span class="kpi-label">Severidade Alta</span>
+              <strong id="kpi-alta-area" class="kpi-value">0,00 ha</strong>
+            </article>
+          </section>
 
+          <div id="kpi-pending-pill" class="kpi-pending-pill hidden">
+            <span class="pending-mini-dot" aria-hidden="true"></span>
+            <span><strong id="kpi-pendentes">0</strong> foco(s) aguardando Sentinel-2 limpa</span>
+          </div>
+
+          <!-- Chips de ano (Desktop) -->
+          <div class="year-pills-wrap">
+            <div id="year-pills" class="year-pills" role="group" aria-label="Filtrar por ano"></div>
+          </div>
+
+          <!-- Alternador principal: Calendário vs Eventos -->
+          <div class="panel-mode-tabs" role="tablist" aria-label="Modo de visualização">
+            <button
+              class="panel-mode-btn active"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              data-panel="calendar"
+            >
+              Calendário
+            </button>
+            <button
+              class="panel-mode-btn"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-panel="list"
+            >
+              Eventos <span id="tab-list-count" class="count-pill">0</span>
+            </button>
+          </div>
+
+          <!-- Aba 1: Calendário -->
+          <section id="panel-calendar" class="panel-section">
             <div class="calendar-box" aria-label="Calendário de dias com incêndio">
               <div class="cal-header">
                 <button
@@ -108,7 +154,9 @@
                   type="button"
                   aria-label="Mês anterior"
                 >
-                  &#9664;
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="15 18 9 12 15 6" />
+                  </svg>
                 </button>
                 <span id="cal-month-label" class="cal-month-label">—</span>
                 <button
@@ -117,15 +165,17 @@
                   type="button"
                   aria-label="Próximo mês"
                 >
-                  &#9654;
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
                 </button>
                 <button
                   id="btn-clear-date"
                   class="btn btn-ghost btn-sm hidden"
                   type="button"
-                  title="Mostrar todos os dias"
+                  title="Limpar dia selecionado"
                 >
-                  Todos os dias
+                  Limpar dia
                 </button>
               </div>
 
@@ -149,39 +199,94 @@
               </div>
             </div>
 
-            <div class="tabs-row" role="tablist" aria-label="Filtrar por status">
-              <button class="tab-btn active" type="button" data-filter="todos">Todos</button>
-              <button class="tab-btn" type="button" data-filter="cicatriz">Cicatrizes</button>
-              <button class="tab-btn" type="button" data-filter="pendente">Pendentes</button>
+            <div id="calendar-day-events" class="calendar-day-events"></div>
+          </section>
+
+          <!-- Aba 2: Lista de Eventos -->
+          <section id="panel-list" class="panel-section hidden">
+            <div class="filters-box">
+              <div class="search-row">
+                <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+                <label for="search-input" class="sr-only">Buscar evento</label>
+                <input
+                  id="search-input"
+                  type="search"
+                  placeholder="Buscar por ID, data, satélite ou severidade..."
+                  autocomplete="off"
+                />
+              </div>
+
+              <div class="tabs-row" role="tablist" aria-label="Filtrar por status">
+                <button class="tab-btn active" type="button" data-filter="todos">Todos</button>
+                <button class="tab-btn" type="button" data-filter="cicatriz">Cicatrizes</button>
+                <button class="tab-btn" type="button" data-filter="pendente">Pendentes</button>
+              </div>
             </div>
+
+            <div id="event-list" class="event-list" aria-live="polite"></div>
+
+            <div id="empty-state" class="empty-state hidden">
+              <div class="empty-icon" aria-hidden="true">🛰️</div>
+              <h2>Nenhuma cicatriz ou foco registrado ainda</h2>
+              <p>
+                Assim que o pipeline detectar focos de calor em São Carlos e houver uma imagem
+                Sentinel-2 limpa, as cicatrizes aparecerão automaticamente aqui e no mapa.
+              </p>
+              <div class="empty-actions">
+                <button id="btn-load-demo" class="btn btn-primary" type="button">
+                  Carregar Exemplo Demonstrativo
+                </button>
+              </div>
+            </div>
+          </section>
+        </aside>
+
+        <!-- Mapa em tela cheia -->
+        <section class="map-wrapper" aria-label="Mapa interativo de São Carlos">
+          <div id="map"></div>
+
+          <!-- HUD flutuante no celular -->
+          <div class="mobile-map-hud" aria-label="Resumo e filtro rápido por ano">
+            <div class="mobile-hud-pill">
+              <span id="mobile-kpi-summary">Carregando dados...</span>
+              <span id="mobile-pending-dot" class="mobile-pending-pill hidden"></span>
+            </div>
+            <div
+              id="mobile-year-pills"
+              class="year-pills year-pills-scroll"
+              role="group"
+              aria-label="Filtrar por ano no mapa"
+            ></div>
           </div>
 
-          <!-- Lista clicável de eventos -->
-          <div id="event-list" class="event-list" aria-live="polite"></div>
-
-          <!-- Estado vazio amigável -->
-          <div id="empty-state" class="empty-state hidden">
-            <div class="empty-icon" aria-hidden="true">🛰️</div>
-            <h2>Nenhuma cicatriz ou foco registrado ainda</h2>
-            <p>
-              Assim que o pipeline detectar focos de calor em São Carlos e houver uma imagem
-              Sentinel-2 limpa, as cicatrizes aparecerão automaticamente aqui e no mapa.
-            </p>
-            <div class="empty-actions">
-              <button id="btn-load-demo" class="btn btn-primary" type="button">
-                Carregar Exemplo Demonstrativo
-              </button>
-            </div>
+          <!-- Aviso de filtro ativo no mapa -->
+          <div id="map-filter-banner" class="map-filter-banner hidden">
+            <span id="map-filter-text"></span>
+            <button id="btn-map-show-all" class="btn btn-ghost btn-sm" type="button">
+              Mostrar todos
+            </button>
           </div>
 
-          <!-- Painel de detalhes do evento selecionado -->
-          <section id="detail-panel" class="detail-panel hidden" aria-label="Detalhes do evento selecionado">
+          <!-- Card flutuante de detalhes do evento -->
+          <section
+            id="detail-panel"
+            class="detail-panel hidden"
+            aria-label="Detalhes do evento selecionado"
+          >
             <div class="detail-header">
               <div>
                 <span id="detail-status-badge" class="status-pill">—</span>
                 <h2 id="detail-title">—</h2>
               </div>
-              <button id="btn-close-detail" class="btn-icon" type="button" aria-label="Fechar detalhes">
+              <button
+                id="btn-close-detail"
+                class="btn-icon"
+                type="button"
+                aria-label="Fechar detalhes"
+              >
                 ✕
               </button>
             </div>
@@ -190,23 +295,46 @@
 
             <div id="detail-actions" class="detail-actions"></div>
           </section>
-        </aside>
 
-        <!-- Mapa Leaflet -->
-        <section class="map-wrapper" aria-label="Mapa interativo de São Carlos">
-          <div id="map"></div>
-          <div id="map-filter-banner" class="map-filter-banner hidden">
-            <span id="map-filter-text"></span>
-            <button id="btn-map-show-all" class="btn btn-ghost btn-sm" type="button">
-              Mostrar todos
-            </button>
-          </div>
           <div id="demo-banner" class="demo-banner hidden">
             <span>Modo demonstrativo ativo (dados ilustrativos em memória).</span>
             <button id="btn-exit-demo" class="btn btn-ghost btn-sm" type="button">
               Sair do exemplo
             </button>
           </div>
+
+          <!-- Dock de navegação no celular -->
+          <nav class="mobile-bottom-dock" aria-label="Navegação principal">
+            <button type="button" class="dock-btn active" data-mobile-tab="map">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
+                <line x1="9" x2="9" y1="3" y2="18" />
+                <line x1="15" x2="15" y1="6" y2="21" />
+              </svg>
+              <span>Mapa</span>
+            </button>
+            <button type="button" class="dock-btn" data-mobile-tab="calendar">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="18" height="18" x="3" y="4" rx="2" />
+                <line x1="16" x2="16" y1="2" y2="6" />
+                <line x1="8" x2="8" y1="2" y2="6" />
+                <line x1="3" x2="21" y1="10" y2="10" />
+              </svg>
+              <span>Calendário</span>
+            </button>
+            <button type="button" class="dock-btn" data-mobile-tab="list">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="8" x2="21" y1="6" y2="6" />
+                <line x1="8" x2="21" y1="12" y2="12" />
+                <line x1="8" x2="21" y1="18" y2="18" />
+                <line x1="3" x2="3.01" y1="6" y2="6" />
+                <line x1="3" x2="3.01" y1="12" y2="12" />
+                <line x1="3" x2="3.01" y1="18" y2="18" />
+              </svg>
+              <span>Eventos</span>
+              <span id="mobile-list-count" class="dock-badge">0</span>
+            </button>
+          </nav>
         </section>
       </main>
     </div>
@@ -216,6 +344,6 @@
       integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
       crossorigin=""
     ></script>
-    <script src="app.js?v=20261204-3"></script>
+    <script src="app.js?v=20261204-4"></script>
   </body>
 </html>

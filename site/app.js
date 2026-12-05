@@ -1,6 +1,6 @@
 /**
  * Frontend interativo — Cicatrizes de Incêndio em São Carlos (SP)
- * Mapa Leaflet + catálogo JSON + download de GeoJSON (QGIS) e CSV.
+ * Mapa Leaflet map-first + calendário + chips de ano + bottom sheet móvel.
  */
 
 const SAO_CARLOS_CENTER = [-22.0174, -47.8908];
@@ -22,20 +22,38 @@ const state = {
   selectedDate: null,
   calendarYear: nowDate.getFullYear(),
   calendarMonth: nowDate.getMonth(),
+  activePanelTab: "calendar",
+  mobileSheetOpen: false,
   scarOpacity: 0.78,
   demoMode: false,
 };
 
+const isMobileViewport = () => window.innerWidth <= 960;
+
 // Elementos do DOM
 const els = {
+  sidebar: document.getElementById("sidebar"),
+  sheetTitle: document.getElementById("sheet-title"),
+  btnCloseSheet: document.getElementById("btn-close-sheet"),
   lastUpdated: document.getElementById("last-updated"),
   demoBadge: document.getElementById("demo-badge"),
   demoBanner: document.getElementById("demo-banner"),
   kpiTotalCicatrizes: document.getElementById("kpi-total-cicatrizes"),
   kpiAreaTotal: document.getElementById("kpi-area-total"),
+  kpiAltaArea: document.getElementById("kpi-alta-area"),
   kpiPendentes: document.getElementById("kpi-pendentes"),
+  kpiPendingPill: document.getElementById("kpi-pending-pill"),
+  mobileKpiSummary: document.getElementById("mobile-kpi-summary"),
+  mobilePendingDot: document.getElementById("mobile-pending-dot"),
+  yearPills: document.getElementById("year-pills"),
+  mobileYearPills: document.getElementById("mobile-year-pills"),
+  panelModeButtons: Array.from(document.querySelectorAll(".panel-mode-btn")),
+  panelCalendar: document.getElementById("panel-calendar"),
+  panelList: document.getElementById("panel-list"),
+  tabListCount: document.getElementById("tab-list-count"),
+  mobileListCount: document.getElementById("mobile-list-count"),
+  dockButtons: Array.from(document.querySelectorAll(".dock-btn")),
   searchInput: document.getElementById("search-input"),
-  yearFilterSelect: document.getElementById("year-filter-select"),
   calPrev: document.getElementById("cal-prev"),
   calNext: document.getElementById("cal-next"),
   calMonthLabel: document.getElementById("cal-month-label"),
@@ -43,6 +61,7 @@ const els = {
   btnClearDate: document.getElementById("btn-clear-date"),
   calGrid: document.getElementById("cal-grid"),
   calSummary: document.getElementById("cal-summary"),
+  calendarDayEvents: document.getElementById("calendar-day-events"),
   btnDownloadCsv: document.getElementById("btn-download-csv"),
   mapFilterBanner: document.getElementById("map-filter-banner"),
   mapFilterText: document.getElementById("map-filter-text"),
@@ -70,7 +89,7 @@ const map = L.map("map", {
 const esriSatellite = L.tileLayer(
   "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
   {
-    attribution: "Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics",
+    attribution: "Tiles &copy; Esri &mdash; Esri, Maxar, Earthstar Geographics",
     maxZoom: 19,
   }
 );
@@ -104,43 +123,96 @@ L.control
       "Cicatrizes de Queimada (dNBR)": scarsLayerGroup,
       "Focos Aguardando Satélite": pendingLayerGroup,
     },
-    { position: "topright", collapsed: false }
+    { position: "topright", collapsed: true }
   )
   .addTo(map);
 
-// Legenda fixa no canto inferior esquerdo
+// Controle de centralização rápida abaixo do zoom
+const recenterControl = L.control({ position: "topleft" });
+recenterControl.onAdd = () => {
+  const container = L.DomUtil.create("div", "leaflet-bar leaflet-control");
+  const link = L.DomUtil.create("a", "leaflet-recenter-btn", container);
+  link.href = "#";
+  link.title = "Centralizar mapa em São Carlos / cicatrizes visíveis";
+  link.setAttribute("aria-label", "Centralizar mapa");
+  link.innerHTML = `
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+      <circle cx="12" cy="12" r="7.5" stroke-opacity="0.45" />
+    </svg>
+  `;
+  L.DomEvent.disableClickPropagation(container);
+  L.DomEvent.on(link, "click", (e) => {
+    L.DomEvent.preventDefault(e);
+    fitMapToVisibleLayers();
+  });
+  return container;
+};
+recenterControl.addTo(map);
+
+// Legenda recolhível no canto inferior esquerdo
 const legendControl = L.control({ position: "bottomleft" });
 legendControl.onAdd = () => {
   const div = L.DomUtil.create("div", "map-legend");
+  if (isMobileViewport()) {
+    div.classList.add("collapsed");
+  }
   L.DomEvent.disableClickPropagation(div);
   L.DomEvent.disableScrollPropagation(div);
   div.innerHTML = `
-    <div class="legend-title">Severidade (dNBR)</div>
-    <div class="legend-row">
-      <span class="legend-swatch-sev-4"></span>
-      <span>Alta (&ge; 0,66)</span>
-    </div>
-    <div class="legend-row">
-      <span class="legend-swatch-sev-3"></span>
-      <span>Moderada-Alta (0,44–0,66)</span>
-    </div>
-    <div class="legend-row">
-      <span class="legend-swatch-sev-2"></span>
-      <span>Moderada-Baixa (0,27–0,44)</span>
-    </div>
-    <div class="legend-row">
-      <span class="legend-swatch-sev-1"></span>
-      <span>Baixa (0,20–0,27)</span>
-    </div>
-    <div class="legend-row" style="margin-top: 3px;">
-      <span class="legend-swatch-pending"></span>
-      <span>Foco pendente de satélite</span>
-    </div>
-    <div class="legend-opacity">
-      <label for="scar-opacity">Opacidade</label>
-      <input type="range" id="scar-opacity" min="0.2" max="1" step="0.05" value="${state.scarOpacity}" />
+    <button type="button" class="legend-toggle-btn" aria-expanded="${!isMobileViewport()}">
+      <span class="legend-toggle-left">
+        <span class="legend-mini-dots" aria-hidden="true">
+          <i style="background:#991b1b"></i>
+          <i style="background:#ef4444"></i>
+          <i style="background:#f97316"></i>
+          <i style="background:#facc15"></i>
+        </span>
+        <span>Legenda (dNBR)</span>
+      </span>
+      <span class="legend-chevron">${isMobileViewport() ? "▲" : "▼"}</span>
+    </button>
+    <div class="legend-body">
+      <div class="legend-row">
+        <span class="legend-swatch-sev-4"></span>
+        <span>Alta (&ge; 0,66)</span>
+      </div>
+      <div class="legend-row">
+        <span class="legend-swatch-sev-3"></span>
+        <span>Moderada-Alta (0,44–0,66)</span>
+      </div>
+      <div class="legend-row">
+        <span class="legend-swatch-sev-2"></span>
+        <span>Moderada-Baixa (0,27–0,44)</span>
+      </div>
+      <div class="legend-row">
+        <span class="legend-swatch-sev-1"></span>
+        <span>Baixa (0,20–0,27)</span>
+      </div>
+      <div class="legend-row" style="margin-top: 3px;">
+        <span class="legend-swatch-pending"></span>
+        <span>Foco pendente de satélite</span>
+      </div>
+      <div class="legend-opacity">
+        <label for="scar-opacity">Opacidade</label>
+        <input type="range" id="scar-opacity" min="0.2" max="1" step="0.05" value="${state.scarOpacity}" />
+      </div>
     </div>
   `;
+
+  const toggleBtn = div.querySelector(".legend-toggle-btn");
+  const chevron = div.querySelector(".legend-chevron");
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", () => {
+      const collapsed = div.classList.toggle("collapsed");
+      toggleBtn.setAttribute("aria-expanded", String(!collapsed));
+      if (chevron) {
+        chevron.textContent = collapsed ? "▲" : "▼";
+      }
+    });
+  }
+
   const opacityInput = div.querySelector("#scar-opacity");
   if (opacityInput) {
     opacityInput.addEventListener("input", (e) => {
@@ -158,6 +230,26 @@ legendControl.onAdd = () => {
   return div;
 };
 legendControl.addTo(map);
+
+function fitMapToVisibleLayers() {
+  const bounds = L.latLngBounds([]);
+  scarsLayerGroup.eachLayer((layer) => {
+    if (typeof layer.getBounds === "function") {
+      const b = layer.getBounds();
+      if (b && b.isValid()) bounds.extend(b);
+    }
+  });
+  pendingLayerGroup.eachLayer((marker) => {
+    if (typeof marker.getLatLng === "function") {
+      bounds.extend(marker.getLatLng());
+    }
+  });
+  if (bounds.isValid()) {
+    map.fitBounds(bounds.pad(0.18), { maxZoom: 14 });
+  } else {
+    map.setView(SAO_CARLOS_CENTER, DEFAULT_ZOOM);
+  }
+}
 
 function escapeHtml(text) {
   return String(text ?? "")
@@ -205,15 +297,19 @@ const SEVERITY_STYLES = {
   4: { label: "Alta", color: "#7f1d1d", fillColor: "#991b1b" },
 };
 
+function getSeverityTier(dnbrMedio) {
+  const val = Number(dnbrMedio || 0);
+  if (val >= 0.66) return 4;
+  if (val >= 0.44) return 3;
+  if (val >= 0.27) return 2;
+  return 1;
+}
+
 function scarColorBySeverity(dnbrMedio, classeSeveridade = null) {
   if (classeSeveridade && SEVERITY_STYLES[classeSeveridade]) {
     return SEVERITY_STYLES[classeSeveridade];
   }
-  const val = Number(dnbrMedio || 0);
-  if (val >= 0.66) return SEVERITY_STYLES[4];
-  if (val >= 0.44) return SEVERITY_STYLES[3];
-  if (val >= 0.27) return SEVERITY_STYLES[2];
-  return SEVERITY_STYLES[1];
+  return SEVERITY_STYLES[getSeverityTier(dnbrMedio)];
 }
 
 function getFeatureStyle(feature, scar, isSelected = false) {
@@ -222,12 +318,57 @@ function getFeatureStyle(feature, scar, isSelected = false) {
   return {
     color: palette.color,
     fillColor: palette.fillColor,
-    weight: isSelected ? 0.8 : 0.3,
-    opacity: isSelected ? 0.75 : 0.35,
+    weight: isSelected ? 0.9 : 0.35,
+    opacity: isSelected ? 0.85 : 0.4,
     fillOpacity: isSelected
-      ? Math.min(0.95, state.scarOpacity + 0.12)
+      ? Math.min(0.95, state.scarOpacity + 0.14)
       : state.scarOpacity,
   };
+}
+
+function setPanelTab(tab) {
+  state.activePanelTab = tab === "list" ? "list" : "calendar";
+  const isCalendar = state.activePanelTab === "calendar";
+
+  els.panelCalendar.classList.toggle("hidden", !isCalendar);
+  els.panelList.classList.toggle("hidden", isCalendar);
+
+  els.panelModeButtons.forEach((btn) => {
+    const active = btn.dataset.panel === state.activePanelTab;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-selected", String(active));
+  });
+
+  if (els.sheetTitle) {
+    els.sheetTitle.textContent = isCalendar
+      ? "Calendário de Incêndios"
+      : "Lista de Eventos";
+  }
+
+  if (state.mobileSheetOpen) {
+    syncDockActiveTab(state.activePanelTab);
+  }
+}
+
+function syncDockActiveTab(tab) {
+  els.dockButtons.forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.mobileTab === tab);
+  });
+}
+
+function openMobileSheet(tab = "calendar") {
+  state.mobileSheetOpen = true;
+  setPanelTab(tab);
+  els.sidebar.classList.add("sheet-open");
+  syncDockActiveTab(tab);
+  setTimeout(() => map.invalidateSize(), 280);
+}
+
+function closeMobileSheet() {
+  state.mobileSheetOpen = false;
+  els.sidebar.classList.remove("sheet-open");
+  syncDockActiveTab("map");
+  setTimeout(() => map.invalidateSize(), 280);
 }
 
 function createDemoCatalog() {
@@ -365,7 +506,7 @@ async function applyCatalogData(data) {
     await preloadScarGeoJsons(state.cicatrizes);
   }
 
-  renderYearFilterSelect();
+  renderYearPills();
   renderMapLayers();
   renderCalendar();
   renderList();
@@ -385,17 +526,37 @@ function updateKpis() {
 
   const totalScars = scars.length;
   const totalArea = scars.reduce((acc, item) => acc + Number(item.area_ha || 0), 0);
+  const totalAltaArea = scars.reduce(
+    (acc, item) => acc + Number((item.severidade_classes && item.severidade_classes.alta_ha) || 0),
+    0
+  );
   const totalPending = pends.length;
 
   els.kpiTotalCicatrizes.textContent = String(totalScars);
-  els.kpiAreaTotal.textContent = `${formatNumberBr(totalArea, 2)} ha`;
-  els.kpiPendentes.textContent = String(totalPending);
+  els.kpiAreaTotal.textContent = `${formatNumberBr(totalArea, 1)} ha`;
+  if (els.kpiAltaArea) {
+    els.kpiAltaArea.textContent = `${formatNumberBr(totalAltaArea, 1)} ha`;
+  }
+  if (els.kpiPendentes) {
+    els.kpiPendentes.textContent = String(totalPending);
+  }
+  if (els.kpiPendingPill) {
+    els.kpiPendingPill.classList.toggle("hidden", totalPending === 0);
+  }
+
+  if (els.mobileKpiSummary) {
+    const prefix = yearFilter && yearFilter !== "todos" ? `${yearFilter} · ` : "";
+    els.mobileKpiSummary.textContent = `${prefix}${totalScars} cicatrizes · ${formatNumberBr(totalArea, 1)} ha`;
+  }
+  if (els.mobilePendingDot) {
+    els.mobilePendingDot.classList.toggle("hidden", totalPending === 0);
+    if (totalPending > 0) {
+      els.mobilePendingDot.textContent = `${totalPending} pend.`;
+    }
+  }
 }
 
-function renderYearFilterSelect() {
-  const select = els.yearFilterSelect;
-  if (!select) return;
-
+function buildYearPillList() {
   const yearStats = new Map();
   const ensureYear = (yr) => {
     if (!yearStats.has(yr)) {
@@ -418,35 +579,51 @@ function renderYearFilterSelect() {
   }
 
   const yearsSorted = Array.from(yearStats.keys()).sort((a, b) => b.localeCompare(a));
-  select.innerHTML = "";
-
-  const allOpt = document.createElement("option");
-  allOpt.value = "todos";
-  const allArea = state.cicatrizes.reduce((acc, s) => acc + Number(s.area_ha || 0), 0);
-  const yearRangeLabel =
-    yearsSorted.length > 1
-      ? `${yearsSorted[yearsSorted.length - 1]}–${yearsSorted[0]}`
-      : yearsSorted[0] || "sem registros";
-  allOpt.textContent = `Todos os anos (${yearRangeLabel}) — ${state.cicatrizes.length} cicatriz(es) · ${formatNumberBr(allArea, 1)} ha`;
-  if (state.selectedYear === "todos") {
-    allOpt.selected = true;
-  }
-  select.appendChild(allOpt);
+  const totalCount = state.cicatrizes.length + state.pendentes.length;
+  const pills = [{ value: "todos", label: "Todos", count: totalCount }];
 
   for (const yr of yearsSorted) {
     const st = yearStats.get(yr);
-    const opt = document.createElement("option");
-    opt.value = yr;
-    const parts = [yr, `${st.scars} cicatriz(es) · ${formatNumberBr(st.area, 1)} ha`];
-    if (st.pendentes > 0) {
-      parts.push(`${st.pendentes} pendente(s)`);
-    }
-    opt.textContent = parts.join(" — ");
-    if (state.selectedYear === yr) {
-      opt.selected = true;
-    }
-    select.appendChild(opt);
+    pills.push({ value: yr, label: yr, count: st.scars + st.pendentes });
   }
+  return pills;
+}
+
+function renderYearPills() {
+  const pillsData = buildYearPillList();
+  const containers = [els.yearPills, els.mobileYearPills].filter(Boolean);
+
+  for (const container of containers) {
+    container.innerHTML = "";
+    const fragment = document.createDocumentFragment();
+    for (const item of pillsData) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "year-pill";
+      if (state.selectedYear === item.value) {
+        btn.classList.add("active");
+      }
+      btn.innerHTML = `<span>${escapeHtml(item.label)}</span><span class="year-pill-count">${escapeHtml(item.count)}</span>`;
+      btn.addEventListener("click", () => applyYearFilter(item.value));
+      fragment.appendChild(btn);
+    }
+    container.appendChild(fragment);
+  }
+}
+
+function applyYearFilter(yearVal) {
+  state.selectedYear = yearVal || "todos";
+  state.selectedDate = null;
+  const recent = getMostRecentEventDate(state.selectedYear) || getMostRecentEventDate("todos");
+  if (recent) {
+    const [y, m] = recent.split("-").map(Number);
+    state.calendarYear = y;
+    state.calendarMonth = m - 1;
+  }
+  updateKpis();
+  renderYearPills();
+  renderCalendar();
+  renderList();
 }
 
 const MONTH_NAMES_PT = [
@@ -613,6 +790,11 @@ function renderCalendar() {
           return;
         }
         state.selectedDate = iso;
+        if (state.selectedYear !== "todos" && !iso.startsWith(`${state.selectedYear}-`)) {
+          state.selectedYear = iso.slice(0, 4);
+          updateKpis();
+          renderYearPills();
+        }
         renderCalendar();
         renderList();
         const dayEvents = [...entry.scars, ...entry.pendentes];
@@ -639,6 +821,9 @@ function renderCalendar() {
             }
           }
         }
+        if (isMobileViewport()) {
+          closeMobileSheet();
+        }
       });
     }
 
@@ -649,10 +834,13 @@ function renderCalendar() {
 
   els.calSummary.innerHTML = "";
   if (fireDaysInMonth > 0) {
-    const label = fireDaysInMonth === 1 ? "1 dia com incêndio neste mês" : `${fireDaysInMonth} dias com incêndio neste mês`;
+    const label =
+      fireDaysInMonth === 1
+        ? "1 dia com incêndio neste mês"
+        : `${fireDaysInMonth} dias com incêndio neste mês`;
     els.calSummary.textContent = label;
   } else {
-    const mostRecent = getMostRecentEventDate();
+    const mostRecent = getMostRecentEventDate(state.selectedYear) || getMostRecentEventDate("todos");
     if (mostRecent) {
       const [ry, rm] = mostRecent.split("-").map(Number);
       const span = document.createElement("span");
@@ -718,7 +906,7 @@ function renderMapLayers() {
       onEachFeature: (feature, subLayer) => {
         const props = feature.properties || {};
         const zonaHtml = props.severidade_classe
-          ? `<br/>Intensidade desta zona: <strong>${escapeHtml(props.severidade_classe)}</strong> (${escapeHtml(
+          ? `<br/>Zona: <strong>${escapeHtml(props.severidade_classe)}</strong> (${escapeHtml(
               formatNumberBr(props.area_classe_ha, 2)
             )} ha · ${escapeHtml(formatNumberBr(props.pct_area_cicatriz, 1))}%)`
           : "";
@@ -736,8 +924,8 @@ function renderMapLayers() {
       if (state.selectedId !== scar.id_evento) {
         layer.eachLayer((sub) => {
           sub.setStyle({
-            weight: 0.8,
-            fillOpacity: Math.min(0.95, state.scarOpacity + 0.12),
+            weight: 0.9,
+            fillOpacity: Math.min(0.95, state.scarOpacity + 0.14),
           });
         });
       }
@@ -854,15 +1042,15 @@ function syncMapVisibility(filteredEvents) {
   if (els.mapFilterBanner && els.mapFilterText) {
     if (state.selectedDate) {
       const total = filteredEvents.length;
-      els.mapFilterText.textContent = `Exibindo apenas ${formatDateBr(state.selectedDate)} (${total} ${
+      els.mapFilterText.textContent = `${formatDateBr(state.selectedDate)} · ${total} ${
         total === 1 ? "evento" : "eventos"
-      })`;
+      }`;
       els.mapFilterBanner.classList.remove("hidden");
     } else if (state.selectedYear !== "todos") {
       const total = filteredEvents.length;
-      els.mapFilterText.textContent = `Exibindo ano ${state.selectedYear} (${total} ${
+      els.mapFilterText.textContent = `Ano ${state.selectedYear} · ${total} ${
         total === 1 ? "evento" : "eventos"
-      })`;
+      }`;
       els.mapFilterBanner.classList.remove("hidden");
     } else {
       els.mapFilterBanner.classList.add("hidden");
@@ -870,10 +1058,100 @@ function syncMapVisibility(filteredEvents) {
   }
 }
 
+function createEventCardElement(item) {
+  const isScar = item._tipo === "cicatriz";
+  const sevClass = isScar ? `sev-${getSeverityTier(item.dnbr_medio)}` : "sev-pending";
+
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = `event-card ${sevClass}`;
+  if (state.selectedId === item.id_evento) {
+    btn.classList.add("selected");
+  }
+
+  const pillClass = isScar ? "pill-scar" : "pill-pending";
+  const pillLabel = isScar ? "Cicatriz" : "Pendente";
+
+  const metaHtml = isScar
+    ? `
+      <span>Foco: <strong>${escapeHtml(formatDateBr(item.data_foco))}</strong></span>
+      <span>Área: <strong>${escapeHtml(formatNumberBr(item.area_ha, 2))} ha</strong></span>
+      <span>dNBR: <strong>${escapeHtml(formatNumberBr(item.dnbr_medio, 3))}</strong></span>
+      <span>Severidade: <strong>${escapeHtml(item.severidade || "—")}</strong></span>
+    `
+    : `
+      <span>Foco: <strong>${escapeHtml(formatDateBr(item.data_foco))}</strong></span>
+      <span>Detecções: <strong>${escapeHtml(item.num_focos || 1)}</strong></span>
+      <span>Satélite: <strong>${escapeHtml(item.satelite_foco || "—")}</strong></span>
+      <span>Status: <strong>Aguardando S2</strong></span>
+    `;
+
+  btn.innerHTML = `
+    <div class="event-card-top">
+      <span class="event-id">${escapeHtml(item.id_evento)}</span>
+      <span class="status-pill ${pillClass}">${pillLabel}</span>
+    </div>
+    <div class="event-meta">${metaHtml}</div>
+  `;
+
+  btn.addEventListener("click", () => {
+    selectEvent(item.id_evento, true);
+    if (isMobileViewport()) {
+      closeMobileSheet();
+    }
+  });
+  return btn;
+}
+
+function renderCalendarDayEvents(filteredEvents) {
+  if (!els.calendarDayEvents) return;
+  els.calendarDayEvents.innerHTML = "";
+
+  if (!state.selectedDate) {
+    els.calendarDayEvents.innerHTML = `
+      <div class="cal-day-hint">
+        Clique em um dia destacado para isolar o incêndio no mapa e ver suas zonas de severidade.
+      </div>
+    `;
+    return;
+  }
+
+  const heading = document.createElement("div");
+  heading.className = "cal-day-heading";
+  heading.innerHTML = `
+    <span>Registros de ${escapeHtml(formatDateBr(state.selectedDate))}</span>
+    <span>${filteredEvents.length}</span>
+  `;
+  els.calendarDayEvents.appendChild(heading);
+
+  if (filteredEvents.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "cal-day-hint";
+    empty.textContent = "Nenhum evento correspondente ao filtro atual nesta data.";
+    els.calendarDayEvents.appendChild(empty);
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+  for (const item of filteredEvents) {
+    fragment.appendChild(createEventCardElement(item));
+  }
+  els.calendarDayEvents.appendChild(fragment);
+}
+
 function renderList() {
   const totalRealItems = state.cicatrizes.length + state.pendentes.length;
   const filtered = getCombinedFilteredEvents();
   syncMapVisibility(filtered);
+
+  if (els.tabListCount) {
+    els.tabListCount.textContent = String(filtered.length);
+  }
+  if (els.mobileListCount) {
+    els.mobileListCount.textContent = String(filtered.length);
+  }
+
+  renderCalendarDayEvents(filtered);
 
   els.eventList.innerHTML = "";
 
@@ -897,41 +1175,7 @@ function renderList() {
 
   const fragment = document.createDocumentFragment();
   for (const item of filtered) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "event-card";
-    if (state.selectedId === item.id_evento) {
-      btn.classList.add("selected");
-    }
-
-    const isScar = item._tipo === "cicatriz";
-    const pillClass = isScar ? "pill-scar" : "pill-pending";
-    const pillLabel = isScar ? "Cicatriz" : "Pendente";
-
-    const metaHtml = isScar
-      ? `
-        <span>Foco: <strong>${escapeHtml(formatDateBr(item.data_foco))}</strong></span>
-        <span>Área: <strong>${escapeHtml(formatNumberBr(item.area_ha, 2))} ha</strong></span>
-        <span>dNBR: <strong>${escapeHtml(formatNumberBr(item.dnbr_medio, 3))}</strong></span>
-        <span>Severidade: <strong>${escapeHtml(item.severidade || "—")}</strong></span>
-      `
-      : `
-        <span>Foco: <strong>${escapeHtml(formatDateBr(item.data_foco))}</strong></span>
-        <span>Detecções: <strong>${escapeHtml(item.num_focos || 1)}</strong></span>
-        <span>Satélite: <strong>${escapeHtml(item.satelite_foco || "—")}</strong></span>
-        <span>Status: <strong>Aguardando S2</strong></span>
-      `;
-
-    btn.innerHTML = `
-      <div class="event-card-top">
-        <span class="event-id">${escapeHtml(item.id_evento)}</span>
-        <span class="status-pill ${pillClass}">${pillLabel}</span>
-      </div>
-      <div class="event-meta">${metaHtml}</div>
-    `;
-
-    btn.addEventListener("click", () => selectEvent(item.id_evento, true));
-    fragment.appendChild(btn);
+    fragment.appendChild(createEventCardElement(item));
   }
 
   els.eventList.appendChild(fragment);
@@ -994,7 +1238,10 @@ function showDetails(item, tipo) {
         ["Data do Foco", formatDateBr(item.data_foco)],
         ["Imagem Sentinel-2", formatDateBr(item.data_imagem_pos)],
         ["Área Queimada", `${formatNumberBr(item.area_ha, 2)} ha`],
-        ["dNBR Médio / Máx", `${formatNumberBr(item.dnbr_medio, 3)} / ${formatNumberBr(item.dnbr_max ?? item.dnbr_medio, 3)}`],
+        [
+          "dNBR Médio / Máx",
+          `${formatNumberBr(item.dnbr_medio, 3)} / ${formatNumberBr(item.dnbr_max ?? item.dnbr_medio, 3)}`,
+        ],
         ["Severidade", item.severidade || "—"],
         ["Satélite do Foco", item.satelite_foco || "—"],
       ]
@@ -1078,15 +1325,22 @@ function showDetails(item, tipo) {
     const btnGeoJson = document.createElement("button");
     btnGeoJson.type = "button";
     btnGeoJson.className = "btn btn-primary btn-sm";
-    btnGeoJson.textContent = "Baixar GeoJSON da Cicatriz";
+    btnGeoJson.textContent = "Baixar GeoJSON";
     btnGeoJson.addEventListener("click", () => downloadScarGeoJson(item));
     els.detailActions.appendChild(btnGeoJson);
   }
 
+  const btnZoom = document.createElement("button");
+  btnZoom.type = "button";
+  btnZoom.className = "btn btn-secondary btn-sm";
+  btnZoom.textContent = "Centralizar";
+  btnZoom.addEventListener("click", () => selectEvent(item.id_evento, true));
+  els.detailActions.appendChild(btnZoom);
+
   const btnCsv = document.createElement("button");
   btnCsv.type = "button";
-  btnCsv.className = "btn btn-secondary btn-sm";
-  btnCsv.textContent = "Baixar Catálogo Completo (CSV)";
+  btnCsv.className = "btn btn-ghost btn-sm";
+  btnCsv.textContent = "CSV";
   btnCsv.addEventListener("click", downloadCatalogCsv);
   els.detailActions.appendChild(btnCsv);
 }
@@ -1228,21 +1482,30 @@ els.searchInput.addEventListener("input", (e) => {
   renderList();
 });
 
-if (els.yearFilterSelect) {
-  els.yearFilterSelect.addEventListener("change", (e) => {
-    state.selectedYear = e.target.value || "todos";
-    state.selectedDate = null;
-    const recent = getMostRecentEventDate(state.selectedYear) || getMostRecentEventDate("todos");
-    if (recent) {
-      const [y, m] = recent.split("-").map(Number);
-      state.calendarYear = y;
-      state.calendarMonth = m - 1;
-    }
-    updateKpis();
-    renderCalendar();
-    renderList();
+els.panelModeButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    setPanelTab(btn.dataset.panel || "calendar");
   });
+});
+
+els.dockButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const target = btn.dataset.mobileTab || "map";
+    if (target === "map") {
+      closeMobileSheet();
+    } else {
+      openMobileSheet(target);
+    }
+  });
+});
+
+if (els.btnCloseSheet) {
+  els.btnCloseSheet.addEventListener("click", closeMobileSheet);
 }
+
+window.addEventListener("resize", () => {
+  map.invalidateSize();
+});
 
 els.calPrev.addEventListener("click", () => {
   if (state.calendarMonth === 0) {
@@ -1274,11 +1537,8 @@ if (els.btnMapShowAll) {
   els.btnMapShowAll.addEventListener("click", () => {
     state.selectedDate = null;
     state.selectedYear = "todos";
-    if (els.yearFilterSelect) {
-      els.yearFilterSelect.value = "todos";
-    }
     updateKpis();
-    renderYearFilterSelect();
+    renderYearPills();
     renderCalendar();
     renderList();
   });
@@ -1293,10 +1553,8 @@ els.calJumpSelect.addEventListener("change", (e) => {
   state.selectedDate = null;
   if (state.selectedYear !== "todos" && state.selectedYear !== String(y)) {
     state.selectedYear = String(y);
-    if (els.yearFilterSelect) {
-      els.yearFilterSelect.value = state.selectedYear;
-    }
     updateKpis();
+    renderYearPills();
   }
   renderCalendar();
   renderList();
