@@ -23,7 +23,7 @@
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
       crossorigin=""
     />
-    <link rel="stylesheet" href="style.css?v=20261205-1" />
+    <link rel="stylesheet" href="style.css?v=20261205-2" />
   </head>
   <body>
     <div class="app-shell">
@@ -146,13 +146,34 @@
 
           <!-- Aba 1: Calendário -->
           <section id="panel-calendar" class="panel-section">
-            <div class="calendar-box" aria-label="Calendário de dias com incêndio">
+            <div class="calendar-box" aria-label="Calendário de incêndios">
+              <div class="cal-view-switch" role="tablist" aria-label="Modo do calendário">
+                <button
+                  class="cal-view-btn active"
+                  type="button"
+                  role="tab"
+                  aria-selected="true"
+                  data-cal-view="monthly"
+                >
+                  Mensal
+                </button>
+                <button
+                  class="cal-view-btn"
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  data-cal-view="annual"
+                >
+                  Anual
+                </button>
+              </div>
+
               <div class="cal-header">
                 <button
                   id="cal-prev"
                   class="cal-nav-btn"
                   type="button"
-                  aria-label="Mês anterior"
+                  aria-label="Anterior"
                 >
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <polyline points="15 18 9 12 15 6" />
@@ -163,7 +184,7 @@
                   id="cal-next"
                   class="cal-nav-btn"
                   type="button"
-                  aria-label="Próximo mês"
+                  aria-label="Próximo"
                 >
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <polyline points="9 18 15 12 9 6" />
@@ -173,9 +194,9 @@
                   id="btn-clear-date"
                   class="btn btn-ghost btn-sm hidden"
                   type="button"
-                  title="Limpar dia selecionado"
+                  title="Limpar seleção"
                 >
-                  Limpar dia
+                  Limpar
                 </button>
               </div>
 
@@ -185,10 +206,11 @@
                 aria-label="Ir direto para mês com incêndio"
               ></select>
 
-              <div class="cal-weekdays" aria-hidden="true">
+              <div id="cal-weekdays" class="cal-weekdays" aria-hidden="true">
                 <span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span>
               </div>
               <div id="cal-grid" class="cal-grid"></div>
+              <div id="cal-annual-grid" class="cal-annual-grid hidden" aria-label="Calendário anual por mês"></div>
 
               <div class="cal-footer">
                 <div id="cal-summary" class="cal-summary"></div>
@@ -344,6 +366,6 @@
       integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
       crossorigin=""
     ></script>
-    <script src="app.js?v=20261205-1"></script>
+    <script src="app.js?v=20261205-2"></script>
   </body>
 </html>

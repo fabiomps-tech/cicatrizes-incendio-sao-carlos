@@ -20,9 +20,11 @@ const state = {
   statusFilter: "todos",
   searchQuery: "",
   selectedYear: "todos",
+  selectedMonth: null,
   selectedDate: null,
   calendarYear: nowDate.getFullYear(),
   calendarMonth: nowDate.getMonth(),
+  calendarView: "monthly",
   activePanelTab: "calendar",
   mobileSheetOpen: false,
   scarOpacity: 0.78,
@@ -59,8 +61,11 @@ const els = {
   calNext: document.getElementById("cal-next"),
   calMonthLabel: document.getElementById("cal-month-label"),
   calJumpSelect: document.getElementById("cal-jump-select"),
+  calWeekdays: document.getElementById("cal-weekdays"),
+  calViewButtons: Array.from(document.querySelectorAll(".cal-view-btn")),
   btnClearDate: document.getElementById("btn-clear-date"),
   calGrid: document.getElementById("cal-grid"),
+  calAnnualGrid: document.getElementById("cal-annual-grid"),
   calSummary: document.getElementById("cal-summary"),
   calendarDayEvents: document.getElementById("calendar-day-events"),
   btnDownloadCsv: document.getElementById("btn-download-csv"),
@@ -555,6 +560,7 @@ async function applyCatalogData(data) {
   state.pendentes = Array.isArray(data.pendentes) ? data.pendentes : [];
   state.selectedId = null;
   state.selectedYear = "todos";
+  state.selectedMonth = null;
   state.selectedDate = null;
 
   const mostRecent = getMostRecentEventDate();
@@ -587,15 +593,16 @@ async function applyCatalogData(data) {
 }
 
 function updateKpis() {
+  const monthFilter = state.selectedMonth;
   const yearFilter = state.selectedYear;
-  const scars =
-    yearFilter && yearFilter !== "todos"
-      ? state.cicatrizes.filter((c) => String(c.data_foco || "").startsWith(`${yearFilter}-`))
-      : state.cicatrizes;
-  const pends =
-    yearFilter && yearFilter !== "todos"
-      ? state.pendentes.filter((p) => String(p.data_foco || "").startsWith(`${yearFilter}-`))
-      : state.pendentes;
+  const matchTemporal = (isoDate) => {
+    const d = String(isoDate || "");
+    if (monthFilter) return d.startsWith(`${monthFilter}-`);
+    if (yearFilter && yearFilter !== "todos") return d.startsWith(`${yearFilter}-`);
+    return true;
+  };
+  const scars = state.cicatrizes.filter((c) => matchTemporal(c.data_foco));
+  const pends = state.pendentes.filter((p) => matchTemporal(p.data_foco));
 
   const totalScars = scars.length;
   const totalArea = scars.reduce((acc, item) => acc + Number(item.area_ha || 0), 0);
@@ -618,7 +625,13 @@ function updateKpis() {
   }
 
   if (els.mobileKpiSummary) {
-    const prefix = yearFilter && yearFilter !== "todos" ? `${yearFilter} · ` : "";
+    let prefix = "";
+    if (monthFilter) {
+      const [my, mm] = monthFilter.split("-").map(Number);
+      prefix = `${MONTH_SHORT_PT[mm - 1]}/${my} · `;
+    } else if (yearFilter && yearFilter !== "todos") {
+      prefix = `${yearFilter} · `;
+    }
     els.mobileKpiSummary.textContent = `${prefix}${totalScars} cicatrizes · ${formatNumberBr(totalArea, 1)} ha`;
   }
   if (els.mobilePendingDot) {
@@ -686,7 +699,11 @@ function renderYearPills() {
 
 function applyYearFilter(yearVal) {
   state.selectedYear = yearVal || "todos";
+  state.selectedMonth = null;
   state.selectedDate = null;
+  if (state.selectedYear !== "todos") {
+    state.calendarYear = Number(state.selectedYear);
+  }
   const recent = getMostRecentEventDate(state.selectedYear) || getMostRecentEventDate("todos");
   if (recent) {
     const [y, m] = recent.split("-").map(Number);
@@ -714,6 +731,21 @@ const MONTH_NAMES_PT = [
   "Dezembro",
 ];
 
+const MONTH_SHORT_PT = [
+  "Jan",
+  "Fev",
+  "Mar",
+  "Abr",
+  "Mai",
+  "Jun",
+  "Jul",
+  "Ago",
+  "Set",
+  "Out",
+  "Nov",
+  "Dez",
+];
+
 function getEventsByDateMap() {
   const byDate = new Map();
   const ensure = (d) => {
@@ -737,6 +769,178 @@ function getMostRecentEventDate(yearFilter = "todos") {
   if (allDates.length === 0) return null;
   allDates.sort((a, b) => String(b).localeCompare(String(a)));
   return allDates[0];
+}
+
+function getActiveFireYears() {
+  const years = new Set();
+  const addYear = (iso) => {
+    if (!iso || iso.length < 4) return;
+    years.add(String(iso).slice(0, 4));
+  };
+  for (const s of state.cicatrizes) addYear(s.data_foco);
+  for (const p of state.pendentes) addYear(p.data_foco);
+  return Array.from(years).sort((a, b) => a.localeCompare(b));
+}
+
+function setCalendarView(view) {
+  state.calendarView = view === "annual" ? "annual" : "monthly";
+  els.calViewButtons.forEach((btn) => {
+    const active = btn.dataset.calView === state.calendarView;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-selected", String(active));
+  });
+  renderCalendar();
+  renderList();
+}
+
+function renderAnnualCalendar(byDate) {
+  const activeYears = getActiveFireYears();
+  let targetYearStr = String(state.calendarYear);
+
+  if (state.selectedYear !== "todos" && activeYears.includes(state.selectedYear)) {
+    targetYearStr = state.selectedYear;
+  } else if (activeYears.length > 0 && !activeYears.includes(targetYearStr)) {
+    targetYearStr = activeYears[activeYears.length - 1];
+  }
+
+  const year = Number(targetYearStr) || nowDate.getFullYear();
+  state.calendarYear = year;
+
+  els.calMonthLabel.textContent = String(year);
+  els.btnClearDate.classList.toggle("hidden", !(state.selectedMonth || state.selectedDate));
+
+  const yearIdx = activeYears.indexOf(String(year));
+  if (activeYears.length > 0) {
+    els.calPrev.disabled = yearIdx <= 0;
+    els.calNext.disabled = yearIdx < 0 || yearIdx >= activeYears.length - 1;
+  } else {
+    els.calPrev.disabled = true;
+    els.calNext.disabled = true;
+  }
+
+  const monthStats = Array.from({ length: 12 }, () => ({
+    scars: 0,
+    pendentes: 0,
+    area: 0,
+    days: 0,
+  }));
+
+  for (const [iso, entry] of byDate.entries()) {
+    if (!iso.startsWith(`${year}-`)) continue;
+    const mIdx = Number(iso.slice(5, 7)) - 1;
+    if (mIdx < 0 || mIdx > 11) continue;
+    const st = monthStats[mIdx];
+    st.days += 1;
+    st.scars += entry.scars.length;
+    st.pendentes += entry.pendentes.length;
+    st.area += entry.scars.reduce((acc, s) => acc + Number(s.area_ha || 0), 0);
+  }
+
+  const maxArea = monthStats.reduce((acc, st) => Math.max(acc, st.area), 0);
+  let activeMonthsCount = 0;
+  let totalScarsYear = 0;
+  let totalAreaYear = 0;
+
+  els.calAnnualGrid.innerHTML = "";
+  const fragment = document.createDocumentFragment();
+
+  for (let mIdx = 0; mIdx < 12; mIdx += 1) {
+    const st = monthStats[mIdx];
+    const totalEvents = st.scars + st.pendentes;
+    const ym = `${year}-${String(mIdx + 1).padStart(2, "0")}`;
+
+    if (totalEvents > 0) {
+      activeMonthsCount += 1;
+      totalScarsYear += st.scars;
+      totalAreaYear += st.area;
+    }
+
+    const tile = document.createElement("button");
+    tile.type = "button";
+    tile.className = "cal-month-tile";
+
+    if (totalEvents === 0) {
+      tile.disabled = true;
+    } else {
+      let heatClass = "heat-1";
+      if (st.area >= 2500) heatClass = "heat-4";
+      else if (st.area >= 500) heatClass = "heat-3";
+      else if (st.area >= 50) heatClass = "heat-2";
+      tile.classList.add(heatClass);
+    }
+
+    if (state.selectedMonth === ym) {
+      tile.classList.add("selected");
+    }
+
+    const countText =
+      totalEvents === 0
+        ? "—"
+        : st.scars > 0
+          ? `${st.scars} cic.`
+          : `${st.pendentes} pend.`;
+    const areaText =
+      st.area > 0
+        ? `${formatNumberBr(st.area, st.area >= 100 ? 0 : 1)} ha`
+        : totalEvents > 0
+          ? `${st.days} dia(s)`
+          : "sem foco";
+    const fillPct =
+      totalEvents === 0
+        ? 0
+        : maxArea > 0 && st.area > 0
+          ? Math.max(10, Math.round((st.area / maxArea) * 100))
+          : 20;
+
+    tile.innerHTML = `
+      <div class="cal-tile-top">
+        <span class="cal-tile-name">${MONTH_SHORT_PT[mIdx]}</span>
+        <span class="cal-tile-count">${escapeHtml(countText)}</span>
+      </div>
+      <span class="cal-tile-area">${escapeHtml(areaText)}</span>
+      <span class="cal-tile-bar"><span class="cal-tile-bar-fill" style="width:${fillPct}%"></span></span>
+    `;
+
+    if (totalEvents > 0) {
+      tile.title = `${MONTH_NAMES_PT[mIdx]} ${year}: ${st.days} dia(s) · ${st.scars} cicatriz(es) · ${formatNumberBr(st.area, 2)} ha`;
+      tile.addEventListener("click", () => {
+        if (state.selectedMonth === ym) {
+          state.selectedMonth = null;
+          state.selectedDate = null;
+          updateKpis();
+          renderCalendar();
+          renderList();
+          return;
+        }
+        state.selectedYear = String(year);
+        state.selectedMonth = ym;
+        state.selectedDate = null;
+        state.calendarMonth = mIdx;
+        updateKpis();
+        renderYearPills();
+        renderCalendar();
+        renderList();
+        fitMapToVisibleLayers();
+        if (isMobileViewport()) {
+          closeMobileSheet();
+        }
+      });
+    }
+
+    fragment.appendChild(tile);
+  }
+
+  els.calAnnualGrid.appendChild(fragment);
+
+  els.calSummary.innerHTML = "";
+  if (activeYears.length === 0) {
+    els.calSummary.textContent = "Nenhum registro disponível";
+  } else {
+    els.calSummary.textContent = `${activeMonthsCount} meses · ${totalScarsYear} cic. · ${formatNumberBr(
+      totalAreaYear,
+      0
+    )} ha (ano ${yearIdx + 1}/${activeYears.length})`;
+  }
 }
 
 function getActiveFireMonths(yearFilter = state.selectedYear) {
@@ -803,6 +1007,19 @@ function renderCalendarJumpSelect(byDate, activeMonths) {
 }
 
 function renderCalendar() {
+  const byDate = getEventsByDateMap();
+  const isAnnual = state.calendarView === "annual";
+
+  if (els.calJumpSelect) els.calJumpSelect.classList.toggle("hidden", isAnnual);
+  if (els.calWeekdays) els.calWeekdays.classList.toggle("hidden", isAnnual);
+  if (els.calGrid) els.calGrid.classList.toggle("hidden", isAnnual);
+  if (els.calAnnualGrid) els.calAnnualGrid.classList.toggle("hidden", !isAnnual);
+
+  if (isAnnual) {
+    renderAnnualCalendar(byDate);
+    return;
+  }
+
   const activeMonths = getActiveFireMonths(state.selectedYear);
   let currentYm = `${state.calendarYear}-${String(state.calendarMonth + 1).padStart(2, "0")}`;
 
@@ -816,7 +1033,7 @@ function renderCalendar() {
   const year = state.calendarYear;
   const month = state.calendarMonth;
   els.calMonthLabel.textContent = `${MONTH_NAMES_PT[month]} ${year}`;
-  els.btnClearDate.classList.toggle("hidden", !state.selectedDate);
+  els.btnClearDate.classList.toggle("hidden", !(state.selectedDate || state.selectedMonth));
 
   const activeIdx = activeMonths.indexOf(currentYm);
   if (activeMonths.length > 0) {
@@ -827,7 +1044,6 @@ function renderCalendar() {
     els.calNext.disabled = true;
   }
 
-  const byDate = getEventsByDateMap();
   renderCalendarJumpSelect(byDate, activeMonths);
   const firstWeekday = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
@@ -889,11 +1105,12 @@ function renderCalendar() {
           return;
         }
         state.selectedDate = iso;
+        state.selectedMonth = null;
         if (state.selectedYear !== "todos" && !iso.startsWith(`${state.selectedYear}-`)) {
           state.selectedYear = iso.slice(0, 4);
-          updateKpis();
           renderYearPills();
         }
+        updateKpis();
         renderCalendar();
         renderList();
         const dayEvents = [...entry.scars, ...entry.pendentes];
@@ -1078,6 +1295,11 @@ function getCombinedFilteredEvents() {
         return false;
       }
     }
+    if (state.selectedMonth) {
+      if (!String(item.data_foco || "").startsWith(`${state.selectedMonth}-`)) {
+        return false;
+      }
+    }
     if (state.selectedDate && String(item.data_foco || "") !== state.selectedDate) {
       return false;
     }
@@ -1129,6 +1351,13 @@ function syncMapVisibility(filteredEvents) {
     if (state.selectedDate) {
       const total = filteredEvents.length;
       els.mapFilterText.textContent = `${formatDateBr(state.selectedDate)} · ${total} ${
+        total === 1 ? "evento" : "eventos"
+      }`;
+      els.mapFilterBanner.classList.remove("hidden");
+    } else if (state.selectedMonth) {
+      const total = filteredEvents.length;
+      const [my, mm] = state.selectedMonth.split("-").map(Number);
+      els.mapFilterText.textContent = `${MONTH_NAMES_PT[mm - 1]} ${my} · ${total} ${
         total === 1 ? "evento" : "eventos"
       }`;
       els.mapFilterBanner.classList.remove("hidden");
@@ -1193,21 +1422,49 @@ function renderCalendarDayEvents(filteredEvents) {
   if (!els.calendarDayEvents) return;
   els.calendarDayEvents.innerHTML = "";
 
-  if (!state.selectedDate) {
-    els.calendarDayEvents.innerHTML = `
-      <div class="cal-day-hint">
-        Clique em um dia destacado para isolar o incêndio no mapa e ver suas zonas de severidade.
-      </div>
-    `;
+  if (!state.selectedDate && !state.selectedMonth) {
+    const hintText =
+      state.calendarView === "annual"
+        ? "Clique em um mês com incêndio para filtrar o mapa e ver os registros."
+        : "Clique em um dia destacado para isolar o incêndio no mapa e ver suas zonas de severidade.";
+    els.calendarDayEvents.innerHTML = `<div class="cal-day-hint">${hintText}</div>`;
     return;
   }
 
   const heading = document.createElement("div");
   heading.className = "cal-day-heading";
-  heading.innerHTML = `
-    <span>Registros de ${escapeHtml(formatDateBr(state.selectedDate))}</span>
-    <span>${filteredEvents.length}</span>
-  `;
+
+  if (state.selectedDate) {
+    heading.innerHTML = `
+      <span>Registros de ${escapeHtml(formatDateBr(state.selectedDate))}</span>
+      <span>${filteredEvents.length}</span>
+    `;
+  } else if (state.selectedMonth) {
+    const [my, mm] = state.selectedMonth.split("-").map(Number);
+    const titleSpan = document.createElement("span");
+    titleSpan.textContent = `Registros de ${MONTH_NAMES_PT[mm - 1]} ${my}`;
+
+    const actionsSpan = document.createElement("span");
+    actionsSpan.className = "cal-day-heading-actions";
+
+    const openMonthBtn = document.createElement("button");
+    openMonthBtn.type = "button";
+    openMonthBtn.className = "cal-open-month-btn";
+    openMonthBtn.textContent = "Ver dias →";
+    openMonthBtn.addEventListener("click", () => {
+      state.calendarYear = my;
+      state.calendarMonth = mm - 1;
+      setCalendarView("monthly");
+    });
+
+    const countSpan = document.createElement("span");
+    countSpan.textContent = String(filteredEvents.length);
+
+    actionsSpan.appendChild(openMonthBtn);
+    actionsSpan.appendChild(countSpan);
+    heading.appendChild(titleSpan);
+    heading.appendChild(actionsSpan);
+  }
   els.calendarDayEvents.appendChild(heading);
 
   if (filteredEvents.length === 0) {
@@ -1599,7 +1856,30 @@ window.addEventListener("resize", () => {
   map.invalidateSize();
 });
 
+els.calViewButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    setCalendarView(btn.dataset.calView || "monthly");
+  });
+});
+
 els.calPrev.addEventListener("click", () => {
+  if (state.calendarView === "annual") {
+    const activeYears = getActiveFireYears();
+    const idx = activeYears.indexOf(String(state.calendarYear));
+    if (idx > 0) {
+      const nextYear = activeYears[idx - 1];
+      state.calendarYear = Number(nextYear);
+      state.selectedYear = nextYear;
+      state.selectedMonth = null;
+      state.selectedDate = null;
+      updateKpis();
+      renderYearPills();
+      renderCalendar();
+      renderList();
+    }
+    return;
+  }
+
   const activeMonths = getActiveFireMonths(state.selectedYear);
   const currentYm = `${state.calendarYear}-${String(state.calendarMonth + 1).padStart(2, "0")}`;
   const idx = activeMonths.indexOf(currentYm);
@@ -1607,13 +1887,32 @@ els.calPrev.addEventListener("click", () => {
     const [y, m] = activeMonths[idx - 1].split("-").map(Number);
     state.calendarYear = y;
     state.calendarMonth = m - 1;
+    state.selectedMonth = null;
     state.selectedDate = null;
+    updateKpis();
     renderCalendar();
     renderList();
   }
 });
 
 els.calNext.addEventListener("click", () => {
+  if (state.calendarView === "annual") {
+    const activeYears = getActiveFireYears();
+    const idx = activeYears.indexOf(String(state.calendarYear));
+    if (idx >= 0 && idx < activeYears.length - 1) {
+      const nextYear = activeYears[idx + 1];
+      state.calendarYear = Number(nextYear);
+      state.selectedYear = nextYear;
+      state.selectedMonth = null;
+      state.selectedDate = null;
+      updateKpis();
+      renderYearPills();
+      renderCalendar();
+      renderList();
+    }
+    return;
+  }
+
   const activeMonths = getActiveFireMonths(state.selectedYear);
   const currentYm = `${state.calendarYear}-${String(state.calendarMonth + 1).padStart(2, "0")}`;
   const idx = activeMonths.indexOf(currentYm);
@@ -1621,7 +1920,9 @@ els.calNext.addEventListener("click", () => {
     const [y, m] = activeMonths[idx + 1].split("-").map(Number);
     state.calendarYear = y;
     state.calendarMonth = m - 1;
+    state.selectedMonth = null;
     state.selectedDate = null;
+    updateKpis();
     renderCalendar();
     renderList();
   }
@@ -1629,6 +1930,8 @@ els.calNext.addEventListener("click", () => {
 
 els.btnClearDate.addEventListener("click", () => {
   state.selectedDate = null;
+  state.selectedMonth = null;
+  updateKpis();
   renderCalendar();
   renderList();
 });
@@ -1636,6 +1939,7 @@ els.btnClearDate.addEventListener("click", () => {
 if (els.btnMapShowAll) {
   els.btnMapShowAll.addEventListener("click", () => {
     state.selectedDate = null;
+    state.selectedMonth = null;
     state.selectedYear = "todos";
     updateKpis();
     renderYearPills();
@@ -1650,12 +1954,13 @@ els.calJumpSelect.addEventListener("change", (e) => {
   const [y, m] = ym.split("-").map(Number);
   state.calendarYear = y;
   state.calendarMonth = m - 1;
+  state.selectedMonth = null;
   state.selectedDate = null;
   if (state.selectedYear !== "todos" && state.selectedYear !== String(y)) {
     state.selectedYear = String(y);
-    updateKpis();
     renderYearPills();
   }
+  updateKpis();
   renderCalendar();
   renderList();
 });
