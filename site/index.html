@@ -23,7 +23,7 @@
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
       crossorigin=""
     />
-    <link rel="stylesheet" href="style.css?v=20261205-2" />
+    <link rel="stylesheet" href="style.css?v=20261207-1" />
   </head>
   <body>
     <div class="app-shell">
@@ -39,17 +39,32 @@
           <div class="brand-text">
             <div class="brand-title-row">
               <h1>Cicatrizes de Incêndio</h1>
+              <span id="period-badge" class="badge-period" title="Período de análise">2015–2026</span>
               <span class="badge-ibge" title="Código Municipal IBGE 3548906">São Carlos · SP</span>
               <span id="demo-badge" class="badge-demo hidden">Demo</span>
             </div>
             <p class="brand-subtitle">
-              IBGE 3548906 · NASA FIRMS + INPE BDQueimadas · Sentinel-2 dNBR &gt; 0,20
+              Áreas queimadas mapeadas com Sentinel-2 · Período de análise:
+              <strong id="period-text">jul/2015 – hoje</strong> · IBGE 3548906
             </p>
           </div>
         </div>
 
         <div class="topbar-actions">
           <span id="last-updated" class="last-updated">Atualizado em: —</span>
+          <button
+            id="btn-help"
+            class="btn btn-primary btn-sm"
+            type="button"
+            title="Como usar este mapa"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" />
+              <line x1="12" x2="12.01" y1="17" y2="17" />
+            </svg>
+            <span class="btn-label-desktop">Como usar</span>
+          </button>
           <a
             href="metodologia.html"
             class="btn btn-ghost btn-sm"
@@ -58,7 +73,7 @@
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
             </svg>
-            <span>Metodologia</span>
+            <span class="btn-label-desktop">Metodologia</span>
           </a>
           <button
             id="btn-download-csv"
@@ -359,6 +374,54 @@
           </nav>
         </section>
       </main>
+
+      <!-- Guia "Como usar" -->
+      <div
+        id="help-overlay"
+        class="help-overlay hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="help-title"
+      >
+        <div class="help-card">
+          <div class="help-header">
+            <h2 id="help-title">Como usar o mapa</h2>
+            <button id="btn-help-close" class="btn-icon" type="button" aria-label="Fechar guia">✕</button>
+          </div>
+          <p class="help-intro">
+            Este painel mostra as <strong>cicatrizes de incêndio</strong> (áreas queimadas) em
+            São Carlos (SP), identificadas a partir de focos de calor do INPE/NASA e medidas em
+            imagens do satélite Sentinel-2, no período de <strong id="help-period">2015 a 2026</strong>.
+          </p>
+          <ol class="help-steps">
+            <li>
+              <strong>Escolha o período.</strong> Use os botões de ano (Todos, 2026, 2025…) para
+              filtrar o mapa e os indicadores.
+            </li>
+            <li>
+              <strong>Navegue pelo calendário.</strong> No modo <em>Mensal</em> aparecem os dias com
+              incêndio; no modo <em>Anual</em>, um mapa de calor dos 12 meses. Clique num dia ou mês
+              para mostrar só aqueles incêndios no mapa.
+            </li>
+            <li>
+              <strong>Inspecione uma cicatriz.</strong> Clique no polígono ou num card de evento para
+              ver área, data da imagem, severidade da queima (dNBR) e baixar o arquivo GeoJSON (QGIS).
+            </li>
+            <li>
+              <strong>Ajuste o mapa.</strong> No ícone de camadas troque o fundo e ligue/desligue o
+              perímetro do município; na legenda ajuste a opacidade. <em>Mostrar todos</em> limpa os
+              filtros e <em>CSV</em> baixa o catálogo completo.
+            </li>
+          </ol>
+          <p class="help-mobile-note">
+            No celular, use a barra inferior: <strong>Mapa · Calendário · Eventos</strong>.
+          </p>
+          <div class="help-footer">
+            <a href="metodologia.html" class="help-link">Ver metodologia completa →</a>
+            <button id="btn-help-ok" class="btn btn-primary btn-sm" type="button">Entendi</button>
+          </div>
+        </div>
+      </div>
     </div>
 
     <script
@@ -366,6 +429,6 @@
       integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
       crossorigin=""
     ></script>
-    <script src="app.js?v=20261205-2"></script>
+    <script src="app.js?v=20261207-1"></script>
   </body>
 </html>

@@ -83,6 +83,13 @@ const els = {
   detailGrid: document.getElementById("detail-grid"),
   detailActions: document.getElementById("detail-actions"),
   btnCloseDetail: document.getElementById("btn-close-detail"),
+  periodBadge: document.getElementById("period-badge"),
+  periodText: document.getElementById("period-text"),
+  helpPeriod: document.getElementById("help-period"),
+  btnHelp: document.getElementById("btn-help"),
+  helpOverlay: document.getElementById("help-overlay"),
+  btnHelpClose: document.getElementById("btn-help-close"),
+  btnHelpOk: document.getElementById("btn-help-ok"),
 };
 
 // Inicialização do mapa Leaflet
@@ -580,6 +587,7 @@ async function applyCatalogData(data) {
   els.lastUpdated.textContent = `Atualizado em: ${formatDateTimeBr(data.atualizado_em)}`;
 
   updateKpis();
+  updatePeriodLabels();
 
   if (!state.demoMode) {
     await preloadScarGeoJsons(state.cicatrizes);
@@ -590,6 +598,66 @@ async function applyCatalogData(data) {
   renderCalendar();
   renderList();
   hideDetails();
+  maybeShowHelpOnFirstVisit();
+}
+
+// Período de análise exibido no cabeçalho e no guia "Como usar"
+function updatePeriodLabels() {
+  const dates = [...state.cicatrizes, ...state.pendentes]
+    .map((e) => String(e.data_foco || "").slice(0, 7))
+    .filter((d) => /^\d{4}-\d{2}$/.test(d))
+    .sort();
+
+  if (!dates.length) {
+    if (els.periodBadge) els.periodBadge.textContent = "Sem dados";
+    if (els.periodText) els.periodText.textContent = "sem eventos registrados";
+    if (els.helpPeriod) els.helpPeriod.textContent = "período disponível";
+    return;
+  }
+
+  const [minY, minM] = dates[0].split("-").map(Number);
+  const [maxY, maxM] = dates[dates.length - 1].split("-").map(Number);
+  const fmt = (y, m) => `${MONTH_SHORT_PT[m - 1].toLowerCase()}/${y}`;
+
+  if (els.periodBadge) {
+    els.periodBadge.textContent = minY === maxY ? String(minY) : `${minY}–${maxY}`;
+  }
+  if (els.periodText) els.periodText.textContent = `${fmt(minY, minM)} – ${fmt(maxY, maxM)}`;
+  if (els.helpPeriod) {
+    els.helpPeriod.textContent = minY === maxY ? String(minY) : `${minY} a ${maxY}`;
+  }
+}
+
+// Guia "Como usar"
+const HELP_SEEN_KEY = "cicatrizes_help_seen";
+
+function openHelp() {
+  if (!els.helpOverlay) return;
+  els.helpOverlay.classList.remove("hidden");
+  if (els.btnHelpOk) els.btnHelpOk.focus();
+}
+
+function closeHelp() {
+  if (!els.helpOverlay) return;
+  els.helpOverlay.classList.add("hidden");
+  try {
+    localStorage.setItem(HELP_SEEN_KEY, "1");
+  } catch (_) {
+    /* armazenamento indisponível: ignora */
+  }
+}
+
+let helpAutoChecked = false;
+function maybeShowHelpOnFirstVisit() {
+  if (helpAutoChecked || state.demoMode) return;
+  helpAutoChecked = true;
+  let seen = false;
+  try {
+    seen = localStorage.getItem(HELP_SEEN_KEY) === "1";
+  } catch (_) {
+    seen = false;
+  }
+  if (!seen) openHelp();
 }
 
 function updateKpis() {
@@ -1991,6 +2059,20 @@ els.btnExitDemo.addEventListener("click", () => {
   state.geoJsonCache.clear();
   map.setView(SAO_CARLOS_CENTER, DEFAULT_ZOOM);
   fetchCatalog();
+});
+
+if (els.btnHelp) els.btnHelp.addEventListener("click", openHelp);
+if (els.btnHelpClose) els.btnHelpClose.addEventListener("click", closeHelp);
+if (els.btnHelpOk) els.btnHelpOk.addEventListener("click", closeHelp);
+if (els.helpOverlay) {
+  els.helpOverlay.addEventListener("click", (e) => {
+    if (e.target === els.helpOverlay) closeHelp();
+  });
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && els.helpOverlay && !els.helpOverlay.classList.contains("hidden")) {
+    closeHelp();
+  }
 });
 
 // Carrega o perímetro oficial e o catálogo inicial ao abrir a página
