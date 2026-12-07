@@ -1,0 +1,148 @@
+{
+  "type": "FeatureCollection",
+  "name": "SC-20160806-001",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id_evento": "SC-20160806-001",
+        "data_foco": "2016-08-06",
+        "data_imagem_pos": "2016-08-08",
+        "area_ha": 0.52,
+        "dnbr_medio": 0.2845,
+        "dnbr_max": 0.3837,
+        "ndvi_pre_medio": 0.3954,
+        "nbr_pos_medio": -0.0229,
+        "nir_pos_medio": 0.129,
+        "severidade": "Moderada-Baixa",
+        "num_poligonos": 1,
+        "nuvens_pos_pct": 0.0,
+        "limiar_dnbr": 0.2,
+        "colecao_sentinel": "S2_HARMONIZED (L1C)",
+        "satelite_foco": "INPE/NPP-375",
+        "municipio": "São Carlos",
+        "uf": "SP",
+        "cod_ibge": 3548906,
+        "classe_severidade": 1,
+        "severidade_classe": "Baixa",
+        "faixa_dnbr": "0.20 a 0.27",
+        "area_classe_ha": 0.18,
+        "pct_area_cicatriz": 34.6
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -47.893859035889115,
+              -22.05346056207743
+            ],
+            [
+              -47.893859035889115,
+              -22.053640225134252
+            ],
+            [
+              -47.89367937283229,
+              -22.053640225134252
+            ],
+            [
+              -47.89367937283229,
+              -22.053819888191075
+            ],
+            [
+              -47.893140383661816,
+              -22.053819888191075
+            ],
+            [
+              -47.893140383661816,
+              -22.053640225134252
+            ],
+            [
+              -47.89349970977546,
+              -22.053640225134252
+            ],
+            [
+              -47.89349970977546,
+              -22.05346056207743
+            ],
+            [
+              -47.893859035889115,
+              -22.05346056207743
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id_evento": "SC-20160806-001",
+        "data_foco": "2016-08-06",
+        "data_imagem_pos": "2016-08-08",
+        "area_ha": 0.52,
+        "dnbr_medio": 0.2845,
+        "dnbr_max": 0.3837,
+        "ndvi_pre_medio": 0.3954,
+        "nbr_pos_medio": -0.0229,
+        "nir_pos_medio": 0.129,
+        "severidade": "Moderada-Baixa",
+        "num_poligonos": 1,
+        "nuvens_pos_pct": 0.0,
+        "limiar_dnbr": 0.2,
+        "colecao_sentinel": "S2_HARMONIZED (L1C)",
+        "satelite_foco": "INPE/NPP-375",
+        "municipio": "São Carlos",
+        "uf": "SP",
+        "cod_ibge": 3548906,
+        "classe_severidade": 2,
+        "severidade_classe": "Moderada-Baixa",
+        "faixa_dnbr": "0.27 a 0.44",
+        "area_classe_ha": 0.33,
+        "pct_area_cicatriz": 63.5
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -47.89332004671864,
+              -22.05310123596378
+            ],
+            [
+              -47.89332004671864,
+              -22.053280899020603
+            ],
+            [
+              -47.89367937283229,
+              -22.053280899020603
+            ],
+            [
+              -47.89367937283229,
+              -22.05346056207743
+            ],
+            [
+              -47.89349970977546,
+              -22.05346056207743
+            ],
+            [
+              -47.89349970977546,
+              -22.053640225134252
+            ],
+            [
+              -47.89296072060499,
+              -22.053640225134252
+            ],
+            [
+              -47.89296072060499,
+              -22.05310123596378
+            ],
+            [
+              -47.89332004671864,
+              -22.05310123596378
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
