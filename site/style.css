@@ -2093,6 +2093,7 @@ body {
   flex-shrink: 0;
 }
 
+.brand-contact,
 .sidebar-footer a,
 .help-contact a,
 .doc-footer a {
@@ -2100,6 +2101,7 @@ body {
   text-decoration: none;
 }
 
+.brand-contact:hover,
 .sidebar-footer a:hover,
 .help-contact a:hover,
 .doc-footer a:hover {
