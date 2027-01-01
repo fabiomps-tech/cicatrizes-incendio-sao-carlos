@@ -1,12 +1,12 @@
 {
-  "atualizado_em": "2026-12-31T17:45:11Z",
+  "atualizado_em": "2027-01-01T17:59:06Z",
   "municipio": "São Carlos",
   "uf": "SP",
   "cod_ibge": 3548906,
   "resumo": {
     "total_cicatrizes": 712,
     "area_total_ha": 82141.58,
-    "focos_pendentes": 0
+    "focos_pendentes": 1
   },
   "cicatrizes": [
     {
@@ -17098,5 +17098,19 @@
       "cod_ibge": 3548906
     }
   ],
-  "pendentes": []
+  "pendentes": [
+    {
+      "id_evento": "SC-20261231-001",
+      "data_foco": "2026-12-31",
+      "hora_foco_utc": "17:00",
+      "lat": -22.22023,
+      "lon": -47.78226,
+      "num_focos": 1,
+      "satelite_foco": "VIIRS (NOAA-20)",
+      "frp_max_mw": 3.45,
+      "confianca": "baixa",
+      "status": "pendente",
+      "observacao": "Aguardando Sentinel-2: sem imagem Sentinel-2 limpa (< 20% nuvens) na janela D+1..D+20 (1 dia(s) desde o foco)."
+    }
+  ]
 }
